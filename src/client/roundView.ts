@@ -43,7 +43,7 @@ export function renderBody(r: Round): string {
   if (r.phase === 'vote') {
     const items = r.candidates.map((c) =>
       `<button type="button" class="cand" data-vote="${esc(c.id)}"><span>${esc(c.body)}</span><small>${c.score}점</small></button>`).join('\n');
-    return `<p class="label">내일의 룰로 올릴 댓글 하나에 표를 주세요 (내 표 +5점)</p>
+    return `<p class="label">내일의 룰로 올릴 댓글 하나에 표를 주세요 (내 표 +${r.voteBonus}점)</p>
 ${items}`;
   }
   const o = r.outcome!;

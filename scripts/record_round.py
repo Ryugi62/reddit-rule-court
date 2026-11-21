@@ -1,10 +1,11 @@
-"""docs/play/index.html을 로컬 정적 서버로 띄워 실제 클릭으로 한 판을 녹화하고 걸린 초를 잰다. 390폭 캡처 3장. 로그인·네트워크 없음."""
+"""dist/client(devvit.json post.dir)를 로컬 정적 서버로 띄워 실제 클릭으로 한 판을 녹화하고 걸린 초를 잰다. 390폭 캡처 3장. 로그인·네트워크 없음."""
 import http.server, os, shutil, subprocess, threading, time, functools
 from playwright.sync_api import sync_playwright
 root = os.path.join(os.path.dirname(__file__), '..')
-play = os.path.abspath(os.path.join(root, 'docs', 'play'))
+serve = os.path.abspath(os.path.join(root, 'dist', 'client'))   # devvit.json post.dir = 진입 번들 그대로
+play = os.path.abspath(os.path.join(root, 'docs', 'entry')); os.makedirs(play, exist_ok=True)
 vid = os.path.join(play, 'rec'); shutil.rmtree(vid, ignore_errors=True)
-H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=play)
+H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=serve)
 H.log_message = lambda *a, **k: None
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()

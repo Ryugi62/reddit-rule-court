@@ -12,13 +12,13 @@ export interface Outcome {
 }
 export interface Round {
   phase: Phase; state: State; comments: Comment[]; todaysRule: string;
-  candidates: Comment[]; startedAt: number | null; outcome: Outcome | null;
+  candidates: Comment[]; startedAt: number | null; outcome: Outcome | null; voteBonus: number;
 }
 
 export const NO_PRECEDENT = '오늘 만료된 룰 없음';
 
-export function newRound(state: State, comments: Comment[]): Round {
-  return { phase: 'ready', state, comments, todaysRule: todaysRuleText(state), candidates: [], startedAt: null, outcome: null };
+export function newRound(state: State, comments: Comment[], voteBonus: number = VOTE_BONUS): Round {
+  return { phase: 'ready', state, comments, todaysRule: todaysRuleText(state), candidates: [], startedAt: null, outcome: null, voteBonus };
 }
 
 export function startRound(r: Round, now: number): Round {
@@ -47,7 +47,7 @@ export function showCandidates(r: Round): Round {
 
 export function castVote(r: Round, id: string, now: number): Round {
   if (r.phase !== 'vote' || !r.candidates.some((c) => c.id === id)) return r;
-  const boosted = r.comments.map((c) => (c.id === id ? { ...c, score: c.score + VOTE_BONUS } : c));
+  const boosted = r.comments.map((c) => (c.id === id ? { ...c, score: c.score + r.voteBonus } : c));
   const nextState = advance(r.state, boosted);
   const adopted = nextState.active.find((x) => x.adoptedDay === nextState.day) ?? null;
   const votedText = normalize(r.candidates.find((c) => c.id === id)!.body);

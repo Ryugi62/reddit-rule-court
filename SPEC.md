@@ -82,3 +82,16 @@ domain ← application ← adapters ← infrastructure.
   - G 잘못된 단계에서 조작(ready에서 투표 등) / T 상태 불변.
 - 숫자 성공 조건: TS 시험 ≥60(`npm test`) · tsc 오류 0 · build 성공 · 실제 클릭 한 판 걸린 시간 ≤60초(Playwright 녹화로 실측) · 390폭 캡처 3장(시작·투표·결과) · 가로 스크롤 0 · 탭 대상 ≥44px · 한 판 경로에 Devvit import 0.
 - UI 수용기준(단위 4 기준 준용): 모바일 390 폭, 한 화면 한 질문(룰 읽기 / 3택 투표 / 결과), 버튼 높이 ≥56px, 외부 폰트·CDN 0, 글자 최소 13px.
+
+## 단위 7 (2026-11-21) — 한 판을 devvit.json 클라이언트 진입점에 꽂기
+- 목적: 단위 6 한 판이 별도 정적 페이지(`docs/play`)로만 돌았다. `devvit.json`의 `post.dir`(`dist/client`)·`entrypoints.default.entry`(`index.html`)가 가리키는 **같은 빌드 산출물 하나**에서 첫 화면 → 한 판 → 결과가 돌게 해, 계정 승인 즉시 playtest로 넘어갈 수 있게 한다. 상태 기계(`round.ts`)는 재사용, 새 규칙 0. 모의 심사 공통 감점 「합성 꼬리표」를 화면에서 없앤다.
+- 비목표: Devvit 로그인·업로드·playtest·개발자 등록·공개 게시·제출·가입·결제. 실제 레딧 댓글·투표 연결(서버 API로 댓글을 받는 일)은 계정 뒤. 댓글은 여전히 fixtures/sim18.json 합성 데이터(데모 모드).
+- 유비쿼터스 언어: 진입점(Entrypoint) = devvit.json `post.dir`+`entry`. 합성 꼬리표 = 합성 댓글 끝의 ` (일차-번호)`. 데모 설정(DemoConfig) = `{ day, voteBonus }` 한 곳(`src/client/demoConfig.ts`). 내 표 가산(voteBonus)은 데모 값이며 Round가 들고 다닌다.
+- Given/When/Then:
+  - G 빌드 / W `npm run build` / T `dist/client/index.html`이 `play.js`를 부르고, 두 파일이 devvit.json이 가리키는 경로에 있다(`dist/client/play.js`).
+  - G 그 번들을 jsdom에서 부팅 / W 시작→후보 보기→투표 클릭 / T 첫 화면→룰→후보 3→결과가 이어지고 판례 1줄이 나온다.
+  - G 어떤 단계든 / W 화면 글 / T 「(숫자-숫자)」 꼬리표 0개.
+  - G voteBonus 설정을 바꾼 Round / W 투표 / T 결과가 그 값으로 계산되고 안내 문구도 그 값을 보인다(고정 「+5」 문구 0).
+  - G 꼬리표를 떼서 같은 문장이 둘이 됨 / W 후보 / T 같은 문장은 높은 점수 1개(기존 후보 규칙).
+- 숫자 성공 조건: TS 시험 ≥75 · tsc 오류 0 · build 성공(서버+클라이언트 한 명령) · validate-config 통과 · 화면 꼬리표 0 · 실제 클릭 한 판 ≤60초 · 390폭 캡처 3장(번들에서) · 진입 번들 시작~결과 클릭 경로에 Devvit import 0.
+- 한계: Devvit 웹뷰에서의 부팅·서버 API 호출은 계정 승인 뒤 playtest로만 확인.
