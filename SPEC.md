@@ -46,3 +46,15 @@ domain ← application ← adapters ← infrastructure.
 - 숫자 성공 조건: TS 시험 ≥20(`npm test`) · Python 18일 모의 표·종료 카드와 TS 결과 글자 일치(fixtures/sim18.json) · `tsc` 오류 0 · `npm run build` 번들 생성(로그인 불필요) · 390×844 캡처 1장.
 - 회차 규칙(Devvit): day회차에 읽는 댓글 = (day-1)일차에 올린 글의 getComments(top, 100). 글 id는 redis `rc:post:<day>`, 상태는 `rc:state`(JSON), 글별 댓글 수는 `rc:count:<postId>`.
 - 한계: 실물 reddit·redis·scheduler 호출은 가짜로만 시험. 번들이 Devvit 런타임에서 부팅되는지는 계정 승인 뒤 playtest로만 확인된다.
+
+## 단위 3 (2026-11-21) — 클라이언트 항목·트리거 페이로드·게시 재시도
+- 비목표는 그대로: Devvit 로그인·업로드·playtest·개발자 등록·공개 게시·제출.
+- 클라이언트 항목: `devvit.json`의 `post.dir=dist/client`, `post.entrypoints.default.entry=index.html`(height tall). 근거 = `node_modules/@devvit/shared-types/schemas/config-file.v1.json`(`post.dir`·`entrypoints`·`Entrypoint`). 검증 = `npm run validate-config`(스키마 + 참조 파일 존재).
+- onCommentSubmit: 정의 = `@devvit/protos` events.d.ts `CommentSubmit{comment?, post?}`, `CommentV2{id, postId}`, `PostV2{id}` — 전부 선택 필드. 어댑터 `parseCommentSubmit`은 `post.id` 우선·없으면 `comment.postId`, 둘 중 하나라도 없으면 null이라 세지 않는다.
+- 재시도 정책(Given/When/Then):
+  - Given 게시가 3번 모두 실패 / When 일일 회차 / Then 상태 미저장(day 불변)·예외 전파, 다음 호출이 같은 날을 다시 한다.
+  - Given 게시가 첫 시도만 실패 / Then 0.5s 뒤 재시도로 성공, day는 1만 오른다.
+  - Given 게시 성공 뒤 상태 저장 실패 / When 다음 호출 / Then 게시자가 멱등(`rc:post:<day>` 있으면 재사용)이라 글은 하루 1개.
+  - 순서: 읽기 → 진행(메모리) → 게시(≤3회, 500ms·1000ms 간격) → 저장.
+- 숫자 성공 조건: TS 시험 ≥45 · tsc 오류 0 · 번들 빌드 성공 · `validate-config` 오류 0.
+- 한계(계정 뒤): 실제 접두 형식(t3_)·scheduler 실발화·웹뷰 실제 표시·재시도 간격이 Devvit 실행 시간 한도 안인지는 미실측.

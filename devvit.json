@@ -1,8 +1,31 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
   "name": "rule-court",
-  "server": { "entry": "dist/server/index.cjs" },
-  "permissions": { "reddit": true, "redis": true },
-  "triggers": { "onCommentSubmit": "/internal/triggers/comment-submit" },
-  "scheduler": { "tasks": { "daily-turn": { "endpoint": "/internal/scheduler/daily-turn", "cron": "0 0 * * *" } } }
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "entry": "index.html",
+        "height": "tall"
+      }
+    }
+  },
+  "server": {
+    "entry": "dist/server/index.cjs"
+  },
+  "permissions": {
+    "reddit": true,
+    "redis": true
+  },
+  "triggers": {
+    "onCommentSubmit": "/internal/triggers/comment-submit"
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-turn": {
+        "endpoint": "/internal/scheduler/daily-turn",
+        "cron": "0 0 * * *"
+      }
+    }
+  }
 }

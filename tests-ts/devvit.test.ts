@@ -5,6 +5,7 @@ import { RedisStateStore } from '../src/adapters/devvit/stateStore.ts';
 import { DevvitPostPublisher } from '../src/adapters/devvit/postPublisher.ts';
 import { handleCommentSubmit, handleDailyTurn } from '../src/adapters/devvit/handlers.ts';
 import { FakeRedis, FakeReddit } from '../src/adapters/devvit/fakeDevvit.ts';
+import { parseCommentSubmit } from '../src/adapters/devvit/triggerPayload.ts';
 import { initialState } from '../src/domain/rules.ts';
 
 const mk = () => {
@@ -86,9 +87,57 @@ test('scheduler daily-turn: 2일차 — 1일차 글의 최고 점수 댓글이 �
   assert.ok(reddit.submitted[1].title.includes('소리 없이 한다'));
   assert.equal(JSON.parse((await redis.get('rc:state'))!).ledger.rulesAdopted, 1);
 });
-test('scheduler daily-turn: 글 게시가 실패해도 상태는 먼저 저장돼 있다(재시도 시 중복 진행 아님)', async () => {
+test('daily-turn 재시도: 게시가 계속 실패하면 상태는 앞서지 않는다(day 0 유지, 3번 시도)', async () => {
   const { redis, reddit, deps } = mk();
   reddit.failSubmit = true;
-  await assert.rejects(() => handleDailyTurn(deps));
+  await assert.rejects(() => handleDailyTurn(deps, { sleep: async () => {} }));
+  assert.equal(redis.data.get('rc:state'), undefined);
+  assert.equal(reddit.submitAttempts, 3);
+});
+test('daily-turn 재시도: 첫 시도만 실패하면 재시도로 성공하고 day는 1만 오른다', async () => {
+  const { redis, reddit, deps } = mk();
+  reddit.failFirst = 1;
+  const out = await handleDailyTurn(deps, { sleep: async () => {} });
+  assert.equal(out.day, 1);
+  assert.equal(reddit.submitted.length, 1);
   assert.equal(JSON.parse((await redis.get('rc:state'))!).day, 1);
+});
+test('daily-turn 재시도: 실패한 날을 다음 호출이 이어 받아도 글은 하루 1개·day 1(멱등)', async () => {
+  const { reddit, deps } = mk();
+  reddit.failSubmit = true;
+  await assert.rejects(() => handleDailyTurn(deps, { sleep: async () => {} }));
+  reddit.failSubmit = false;
+  const out = await handleDailyTurn(deps, { sleep: async () => {} });
+  assert.equal(out.day, 1);
+  assert.equal(reddit.submitted.length, 1);
+});
+test('daily-turn 멱등: 게시 성공 뒤 상태 저장이 실패해도 다음 호출은 같은 글을 재사용(중복 글 0)', async () => {
+  const { redis, reddit, deps } = mk();
+  const origSet = redis.set.bind(redis);
+  redis.set = async (k: string, v: string) => { if (k === 'rc:state') throw new Error('save failed'); return origSet(k, v); };
+  await assert.rejects(() => handleDailyTurn(deps, { sleep: async () => {} }));
+  redis.set = origSet;
+  const out = await handleDailyTurn(deps, { sleep: async () => {} });
+  assert.equal(out.day, 1);
+  assert.equal(reddit.submitted.length, 1);
+  assert.equal(out.postId, 't3_fake1');
+});
+test('daily-turn 재시도: 대기 간격은 시도 사이에만(2번), 0.5s→1s', async () => {
+  const { reddit, deps } = mk();
+  reddit.failSubmit = true;
+  const waits: number[] = [];
+  await assert.rejects(() => handleDailyTurn(deps, { sleep: async (ms) => { waits.push(ms); } }));
+  assert.deepEqual(waits, [500, 1000]);
+});
+test('onCommentSubmit 페이로드: @devvit 정의대로 post.id 우선, 없으면 comment.postId', () => {
+  assert.deepEqual(parseCommentSubmit({ type: 'CommentSubmit', post: { id: 't3_p1' }, comment: { id: 't1_a', postId: 't3_zz' } } as never), { postId: 't3_p1', commentId: 't1_a' });
+  assert.deepEqual(parseCommentSubmit({ type: 'CommentSubmit', comment: { id: 't1_a', postId: 't3_p2' } } as never), { postId: 't3_p2', commentId: 't1_a' });
+});
+test('onCommentSubmit 페이로드: 접두 t3_가 없으면 붙인다', () => {
+  assert.deepEqual(parseCommentSubmit({ type: 'CommentSubmit', comment: { id: 't1_a', postId: 'p3' } } as never), { postId: 't3_p3', commentId: 't1_a' });
+});
+test('onCommentSubmit 페이로드: 필드가 없으면 null(세지 않음)', () => {
+  assert.equal(parseCommentSubmit({ type: 'CommentSubmit' } as never), null);
+  assert.equal(parseCommentSubmit({ type: 'CommentSubmit', comment: { id: 't1_a' } } as never), null);
+  assert.equal(parseCommentSubmit(null as never), null);
 });

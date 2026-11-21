@@ -5,6 +5,7 @@
  "scripts": {
   "test": "node --test \"tests-ts/*.test.ts\"",
   "typecheck": "tsc -p .",
+  "validate-config": "node scripts/validate-devvit-config.mjs",
   "build": "node scripts/build.mjs",
   "first-screen": "node scripts/render-first-screen.mjs",
   "login": "devvit login"

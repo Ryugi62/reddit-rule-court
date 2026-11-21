@@ -12,11 +12,15 @@ export class FakeReddit implements RedditLike {
   getCommentsCalls: Array<{ postId: string; sort: string; limit: number; pageSize: number }> = [];
   submitted: Array<{ subredditName: string; title: string }> = [];
   failSubmit = false;
+  failFirst = 0;
+  submitAttempts = 0;
   getComments(o: { postId: `t3_${string}`; sort: 'top'; limit: number; pageSize: number }) {
     this.getCommentsCalls.push(o);
     return { all: async () => this.commentsByPost.get(o.postId) ?? [] };
   }
   async submitCustomPost(o: { subredditName: string; title: string; splash: { appDisplayName: string } }) {
+    this.submitAttempts++;
+    if (this.failFirst > 0) { this.failFirst--; throw new Error('submit failed'); }
     if (this.failSubmit) throw new Error('submit failed');
     this.submitted.push({ subredditName: o.subredditName, title: o.title });
     return { id: `t3_fake${this.submitted.length}` };

@@ -1,4 +1,4 @@
-import { runTurn } from '../../application/dailyCycle.ts';
+import { runTurnAndPublish, type PublishOptions } from '../../application/dailyCycle.ts';
 import { todaysRuleText } from '../../domain/rules.ts';
 import { DevvitCommentSource } from './commentSource.ts';
 import { keyCount } from './keys.ts';
@@ -11,10 +11,10 @@ export async function handleCommentSubmit(d: Deps, e: { postId: string; commentI
   await d.redis.incrBy(keyCount(e.postId), 1);
 }
 
-/** /internal/scheduler/daily-turn — 상태를 먼저 저장한 뒤 새 글을 올린다(글 게시가 실패하면 day만 앞선 상태로 남는다 — 재시도 정책은 계정 뒤 실측). */
-export async function handleDailyTurn(d: Deps): Promise<{ day: number; todaysRule: string; postId: string }> {
-  const state = await runTurn(new DevvitCommentSource(d.reddit, d.redis), new RedisStateStore(d.redis));
-  const rule = todaysRuleText(state);
-  const postId = await new DevvitPostPublisher(d.reddit, d.redis, d.subredditName).publish(state.day, rule);
-  return { day: state.day, todaysRule: rule, postId };
+/** /internal/scheduler/daily-turn — 게시가 성공한 뒤에만 상태를 저장한다(실패 시 day 불변, 재시도 3회·멱등. SPEC 단위 3). */
+export async function handleDailyTurn(d: Deps, o: PublishOptions = {}): Promise<{ day: number; todaysRule: string; postId: string }> {
+  const { state, postId } = await runTurnAndPublish(
+    new DevvitCommentSource(d.reddit, d.redis), new RedisStateStore(d.redis),
+    new DevvitPostPublisher(d.reddit, d.redis, d.subredditName), todaysRuleText, o);
+  return { day: state.day, todaysRule: todaysRuleText(state), postId };
 }

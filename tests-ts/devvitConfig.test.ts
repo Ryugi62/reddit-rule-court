@@ -1,0 +1,27 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+// @ts-expect-error 순수 mjs 스크립트
+import { validateDevvitConfig } from '../scripts/validate-devvit-config.mjs';
+
+const schema = JSON.parse(readFileSync('node_modules/@devvit/shared-types/schemas/config-file.v1.json', 'utf8'));
+const cfg = () => JSON.parse(readFileSync('devvit.json', 'utf8'));
+const all = () => true;
+
+test('devvit.json: 공식 스키마 통과 + post.dir·entry는 dist/client/index.html', () => {
+  const c = cfg();
+  assert.equal(c.post.dir, 'dist/client');
+  assert.equal(c.post.entrypoints.default.entry, 'index.html');
+  assert.deepEqual(validateDevvitConfig(c, schema, all), []);
+});
+test('devvit.json: 스키마 위반(알 수 없는 post 키)은 잡는다', () => {
+  const c = cfg(); c.post.bogus = 1;
+  assert.ok(validateDevvitConfig(c, schema, all).length > 0);
+});
+test('devvit.json: 트리거 경로가 /internal/로 시작하지 않으면 잡는다', () => {
+  const c = cfg(); c.triggers.onCommentSubmit = '/x';
+  assert.ok(validateDevvitConfig(c, schema, all).length > 0);
+});
+test('devvit.json: 가리키는 파일이 없으면 잡는다', () => {
+  assert.ok(validateDevvitConfig(cfg(), schema, () => false).length >= 2);
+});
