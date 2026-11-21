@@ -1,0 +1,857 @@
+{
+ "comments": {
+  "1": [
+   {
+    "id": "c1_0",
+    "author": "user4",
+    "body": "눈 감고 첫 줄을 맞춘다 (1-0)",
+    "score": 12,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c1_1",
+    "author": "user24",
+    "body": "소리 없이 한다 (1-1)",
+    "score": 3,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c1_2",
+    "author": "user3",
+    "body": "소리 없이 한다 (1-2)",
+    "score": 6,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c1_3",
+    "author": "user16",
+    "body": "왼쪽부터만 누른다 (1-3)",
+    "score": 2,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c1_4",
+    "author": "user37",
+    "body": "왼쪽부터만 누른다 (1-4)",
+    "score": 1,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c1_5",
+    "author": "user38",
+    "body": "점수는 절반만 센다 (1-5)",
+    "score": 20,
+    "seq": 5,
+    "removed": false
+   }
+  ],
+  "2": [
+   {
+    "id": "c2_0",
+    "author": "user26",
+    "body": "시작 전에 구호를 외친다",
+    "score": 18,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c2_1",
+    "author": "user36",
+    "body": "점수는 절반만 센다 (2-1)",
+    "score": 1,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c2_2",
+    "author": "user10",
+    "body": "실수하면 처음부터",
+    "score": 13,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c2_3",
+    "author": "user36",
+    "body": "시작 전에 구호를 외친다 (2-3)",
+    "score": 9,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c2_4",
+    "author": "user38",
+    "body": "눈 감고 첫 줄을 맞춘다",
+    "score": 3,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c2_5",
+    "author": "user7",
+    "body": "점수는 절반만 센다 (2-5)",
+    "score": 11,
+    "seq": 5,
+    "removed": false
+   }
+  ],
+  "3": [
+   {
+    "id": "c3_0",
+    "author": "user4",
+    "body": "한 손으로만 한다 (3-0)",
+    "score": 18,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c3_1",
+    "author": "user35",
+    "body": "이모지 없이 답한다 (3-1)",
+    "score": 21,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c3_2",
+    "author": "user38",
+    "body": "30초 안에 끝낸다 (3-2)",
+    "score": 14,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c3_3",
+    "author": "user16",
+    "body": "30초 안에 끝낸다",
+    "score": 9,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c3_4",
+    "author": "user16",
+    "body": "마지막 줄부터 푼다 (3-4)",
+    "score": 24,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c3_5",
+    "author": "user32",
+    "body": "실수하면 처음부터 (3-5)",
+    "score": 16,
+    "seq": 5,
+    "removed": false
+   },
+   {
+    "id": "c3_spam",
+    "author": "bot",
+    "body": "무료 쿠폰 https://x.example",
+    "score": 99,
+    "seq": 6,
+    "removed": false
+   }
+  ],
+  "4": [
+   {
+    "id": "c4_0",
+    "author": "user19",
+    "body": "마지막 줄부터 푼다",
+    "score": 14,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c4_1",
+    "author": "user33",
+    "body": "한 손으로만 한다 (4-1)",
+    "score": 3,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c4_2",
+    "author": "user32",
+    "body": "30초 안에 끝낸다 (4-2)",
+    "score": 4,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c4_3",
+    "author": "user36",
+    "body": "틀린 칸은 두 번 센다 (4-3)",
+    "score": 2,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c4_4",
+    "author": "user23",
+    "body": "30초 안에 끝낸다 (4-4)",
+    "score": 10,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c4_5",
+    "author": "user30",
+    "body": "시작 전에 구호를 외친다 (4-5)",
+    "score": 25,
+    "seq": 5,
+    "removed": false
+   }
+  ],
+  "5": [
+   {
+    "id": "c5_0",
+    "author": "user18",
+    "body": "한 손으로만 한다 (5-0)",
+    "score": 4,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c5_1",
+    "author": "user5",
+    "body": "틀린 칸은 두 번 센다 (5-1)",
+    "score": 4,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c5_2",
+    "author": "user20",
+    "body": "마지막 줄부터 푼다 (5-2)",
+    "score": 4,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c5_3",
+    "author": "user29",
+    "body": "틀린 칸은 두 번 센다 (5-3)",
+    "score": 4,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c5_4",
+    "author": "user23",
+    "body": "왼쪽부터만 누른다 (5-4)",
+    "score": 4,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c5_5",
+    "author": "user23",
+    "body": "이모지 없이 답한다 (5-5)",
+    "score": 4,
+    "seq": 5,
+    "removed": false
+   }
+  ],
+  "6": [
+   {
+    "id": "c6_0",
+    "author": "user4",
+    "body": "한 손으로만 한다 (6-0)",
+    "score": 15,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c6_1",
+    "author": "user16",
+    "body": "실수하면 처음부터 (6-1)",
+    "score": 4,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c6_2",
+    "author": "user11",
+    "body": "이모지 없이 답한다 (6-2)",
+    "score": 2,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c6_3",
+    "author": "user9",
+    "body": "소리 없이 한다 (6-3)",
+    "score": 8,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c6_4",
+    "author": "user27",
+    "body": "소리 없이 한다",
+    "score": 8,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c6_5",
+    "author": "user25",
+    "body": "틀린 칸은 두 번 센다",
+    "score": 28,
+    "seq": 5,
+    "removed": false
+   },
+   {
+    "id": "c6_spam",
+    "author": "bot",
+    "body": "무료 쿠폰 https://x.example",
+    "score": 99,
+    "seq": 6,
+    "removed": false
+   }
+  ],
+  "7": [],
+  "8": [
+   {
+    "id": "c8_0",
+    "author": "user12",
+    "body": "눈 감고 첫 줄을 맞춘다",
+    "score": 2,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c8_1",
+    "author": "user1",
+    "body": "틀린 칸은 두 번 센다 (8-1)",
+    "score": 7,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c8_2",
+    "author": "user17",
+    "body": "시작 전에 구호를 외친다 (8-2)",
+    "score": 5,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c8_3",
+    "author": "user35",
+    "body": "눈 감고 첫 줄을 맞춘다 (8-3)",
+    "score": 13,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c8_4",
+    "author": "user9",
+    "body": "시작 전에 구호를 외친다 (8-4)",
+    "score": 10,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c8_5",
+    "author": "user40",
+    "body": "소리 없이 한다 (8-5)",
+    "score": 30,
+    "seq": 5,
+    "removed": false
+   }
+  ],
+  "9": [
+   {
+    "id": "c9_0",
+    "author": "user30",
+    "body": "마지막 줄부터 푼다 (9-0)",
+    "score": 1,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c9_1",
+    "author": "user36",
+    "body": "틀린 칸은 두 번 센다",
+    "score": 25,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c9_2",
+    "author": "user7",
+    "body": "왼쪽부터만 누른다 (9-2)",
+    "score": 12,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c9_3",
+    "author": "user13",
+    "body": "왼쪽부터만 누른다 (9-3)",
+    "score": 1,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c9_4",
+    "author": "user11",
+    "body": "점수는 절반만 센다 (9-4)",
+    "score": 14,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c9_5",
+    "author": "user7",
+    "body": "시작 전에 구호를 외친다 (9-5)",
+    "score": 1,
+    "seq": 5,
+    "removed": false
+   },
+   {
+    "id": "c9_spam",
+    "author": "bot",
+    "body": "무료 쿠폰 https://x.example",
+    "score": 99,
+    "seq": 6,
+    "removed": false
+   }
+  ],
+  "10": [
+   {
+    "id": "c10_0",
+    "author": "user7",
+    "body": "눈 감고 첫 줄을 맞춘다 (10-0)",
+    "score": 17,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c10_1",
+    "author": "user5",
+    "body": "시작 전에 구호를 외친다",
+    "score": 0,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c10_2",
+    "author": "user10",
+    "body": "시작 전에 구호를 외친다",
+    "score": 12,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c10_3",
+    "author": "user24",
+    "body": "30초 안에 끝낸다 (10-3)",
+    "score": 19,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c10_4",
+    "author": "user32",
+    "body": "한 손으로만 한다 (10-4)",
+    "score": 27,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c10_5",
+    "author": "user31",
+    "body": "이모지 없이 답한다",
+    "score": 15,
+    "seq": 5,
+    "removed": false
+   }
+  ],
+  "11": [
+   {
+    "id": "c11_0",
+    "author": "user22",
+    "body": "눈 감고 첫 줄을 맞춘다 (11-0)",
+    "score": 3,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c11_1",
+    "author": "user11",
+    "body": "이모지 없이 답한다 (11-1)",
+    "score": 26,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c11_2",
+    "author": "user34",
+    "body": "점수는 절반만 센다 (11-2)",
+    "score": 30,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c11_3",
+    "author": "user2",
+    "body": "마지막 줄부터 푼다 (11-3)",
+    "score": 17,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c11_4",
+    "author": "user6",
+    "body": "실수하면 처음부터 (11-4)",
+    "score": 20,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c11_5",
+    "author": "user24",
+    "body": "실수하면 처음부터 (11-5)",
+    "score": 16,
+    "seq": 5,
+    "removed": false
+   }
+  ],
+  "12": [
+   {
+    "id": "c12_0",
+    "author": "user15",
+    "body": "30초 안에 끝낸다",
+    "score": 24,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c12_1",
+    "author": "user15",
+    "body": "소리 없이 한다 (12-1)",
+    "score": 10,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c12_2",
+    "author": "user16",
+    "body": "점수는 절반만 센다 (12-2)",
+    "score": 25,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c12_3",
+    "author": "user15",
+    "body": "마지막 줄부터 푼다",
+    "score": 25,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c12_4",
+    "author": "user2",
+    "body": "이모지 없이 답한다 (12-4)",
+    "score": 11,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c12_5",
+    "author": "user17",
+    "body": "실수하면 처음부터",
+    "score": 15,
+    "seq": 5,
+    "removed": false
+   },
+   {
+    "id": "c12_spam",
+    "author": "bot",
+    "body": "무료 쿠폰 https://x.example",
+    "score": 99,
+    "seq": 6,
+    "removed": false
+   }
+  ],
+  "13": [],
+  "14": [
+   {
+    "id": "c14_0",
+    "author": "user23",
+    "body": "시작 전에 구호를 외친다 (14-0)",
+    "score": 30,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c14_1",
+    "author": "user24",
+    "body": "마지막 줄부터 푼다 (14-1)",
+    "score": 11,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c14_2",
+    "author": "user31",
+    "body": "한 손으로만 한다 (14-2)",
+    "score": 7,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c14_3",
+    "author": "user40",
+    "body": "점수는 절반만 센다 (14-3)",
+    "score": 15,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c14_4",
+    "author": "user1",
+    "body": "시작 전에 구호를 외친다",
+    "score": 26,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c14_5",
+    "author": "user6",
+    "body": "틀린 칸은 두 번 센다 (14-5)",
+    "score": 11,
+    "seq": 5,
+    "removed": false
+   }
+  ],
+  "15": [
+   {
+    "id": "c15_0",
+    "author": "user25",
+    "body": "한 손으로만 한다",
+    "score": 29,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c15_1",
+    "author": "user12",
+    "body": "점수는 절반만 센다 (15-1)",
+    "score": 15,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c15_2",
+    "author": "user6",
+    "body": "틀린 칸은 두 번 센다 (15-2)",
+    "score": 10,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c15_3",
+    "author": "user30",
+    "body": "마지막 줄부터 푼다",
+    "score": 12,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c15_4",
+    "author": "user11",
+    "body": "한 손으로만 한다 (15-4)",
+    "score": 23,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c15_5",
+    "author": "user10",
+    "body": "눈 감고 첫 줄을 맞춘다 (15-5)",
+    "score": 0,
+    "seq": 5,
+    "removed": false
+   },
+   {
+    "id": "c15_spam",
+    "author": "bot",
+    "body": "무료 쿠폰 https://x.example",
+    "score": 99,
+    "seq": 6,
+    "removed": false
+   }
+  ],
+  "16": [
+   {
+    "id": "c16_0",
+    "author": "user10",
+    "body": "이모지 없이 답한다 (16-0)",
+    "score": 25,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c16_1",
+    "author": "user23",
+    "body": "시작 전에 구호를 외친다 (16-1)",
+    "score": 15,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c16_2",
+    "author": "user2",
+    "body": "소리 없이 한다 (16-2)",
+    "score": 4,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c16_3",
+    "author": "user7",
+    "body": "마지막 줄부터 푼다 (16-3)",
+    "score": 20,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c16_4",
+    "author": "user13",
+    "body": "눈 감고 첫 줄을 맞춘다 (16-4)",
+    "score": 13,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c16_5",
+    "author": "user17",
+    "body": "점수는 절반만 센다",
+    "score": 0,
+    "seq": 5,
+    "removed": false
+   }
+  ],
+  "17": [
+   {
+    "id": "c17_0",
+    "author": "user38",
+    "body": "소리 없이 한다 (17-0)",
+    "score": 7,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c17_1",
+    "author": "user9",
+    "body": "소리 없이 한다 (17-1)",
+    "score": 13,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c17_2",
+    "author": "user30",
+    "body": "마지막 줄부터 푼다 (17-2)",
+    "score": 11,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c17_3",
+    "author": "user33",
+    "body": "소리 없이 한다 (17-3)",
+    "score": 13,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c17_4",
+    "author": "user33",
+    "body": "눈 감고 첫 줄을 맞춘다 (17-4)",
+    "score": 16,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c17_5",
+    "author": "user12",
+    "body": "이모지 없이 답한다 (17-5)",
+    "score": 24,
+    "seq": 5,
+    "removed": false
+   }
+  ],
+  "18": [
+   {
+    "id": "c18_0",
+    "author": "user10",
+    "body": "눈 감고 첫 줄을 맞춘다 (18-0)",
+    "score": 5,
+    "seq": 0,
+    "removed": false
+   },
+   {
+    "id": "c18_1",
+    "author": "user36",
+    "body": "마지막 줄부터 푼다 (18-1)",
+    "score": 3,
+    "seq": 1,
+    "removed": false
+   },
+   {
+    "id": "c18_2",
+    "author": "user34",
+    "body": "틀린 칸은 두 번 센다 (18-2)",
+    "score": 16,
+    "seq": 2,
+    "removed": false
+   },
+   {
+    "id": "c18_3",
+    "author": "user36",
+    "body": "한 손으로만 한다 (18-3)",
+    "score": 28,
+    "seq": 3,
+    "removed": false
+   },
+   {
+    "id": "c18_4",
+    "author": "user3",
+    "body": "점수는 절반만 센다 (18-4)",
+    "score": 8,
+    "seq": 4,
+    "removed": false
+   },
+   {
+    "id": "c18_5",
+    "author": "user36",
+    "body": "소리 없이 한다 (18-5)",
+    "score": 14,
+    "seq": 5,
+    "removed": false
+   },
+   {
+    "id": "c18_spam",
+    "author": "bot",
+    "body": "무료 쿠폰 https://x.example",
+    "score": 99,
+    "seq": 6,
+    "removed": false
+   }
+  ]
+ },
+ "lifespan": 5,
+ "end_card": "18일 동안 룰 16개가 댓글에서 태어났고, 11개는 수명이 다해 판례가 됐습니다. 댓글 102개를 읽었고 새 룰이 없던 날은 2일입니다. 오늘의 룰: 「한 손으로만 한다 (18-3)」",
+ "render": "| 일차 | 시행 룰 수 | 누적 채택 | 누적 판례 | 오늘의 룰 |\n|---|---|---|---|---|\n| 1 | 1 | 1 | 0 | 점수는 절반만 센다 (1-5) |\n| 2 | 2 | 2 | 0 | 시작 전에 구호를 외친다 |\n| 3 | 3 | 3 | 0 | 마지막 줄부터 푼다 (3-4) |\n| 4 | 4 | 4 | 0 | 시작 전에 구호를 외친다 (4-5) |\n| 5 | 5 | 5 | 0 | 한 손으로만 한다 (5-0) |\n| 6 | 5 | 6 | 1 | 틀린 칸은 두 번 센다 |\n| 7 | 4 | 6 | 2 | 틀린 칸은 두 번 센다 |\n| 8 | 4 | 7 | 3 | 소리 없이 한다 (8-5) |\n| 9 | 4 | 8 | 4 | 점수는 절반만 센다 (9-4) |\n| 10 | 4 | 9 | 5 | 한 손으로만 한다 (10-4) |\n| 11 | 4 | 10 | 6 | 점수는 절반만 센다 (11-2) |\n| 12 | 5 | 11 | 6 | 점수는 절반만 센다 (12-2) |\n| 13 | 4 | 11 | 7 | 점수는 절반만 센다 (12-2) |\n| 14 | 4 | 12 | 8 | 시작 전에 구호를 외친다 (14-0) |\n| 15 | 4 | 13 | 9 | 한 손으로만 한다 |\n| 16 | 4 | 14 | 10 | 이모지 없이 답한다 (16-0) |\n| 17 | 4 | 15 | 11 | 이모지 없이 답한다 (17-5) |\n| 18 | 5 | 16 | 11 | 한 손으로만 한다 (18-3) |\n\n종료 카드: 18일 동안 룰 16개가 댓글에서 태어났고, 11개는 수명이 다해 판례가 됐습니다. 댓글 102개를 읽었고 새 룰이 없던 날은 2일입니다. 오늘의 룰: 「한 손으로만 한다 (18-3)」\n\n판례:\n- 「점수는 절반만 센다 (1-5)」 5일 시행, 6일차 만료\n- 「시작 전에 구호를 외친다」 5일 시행, 7일차 만료\n- 「마지막 줄부터 푼다 (3-4)」 5일 시행, 8일차 만료\n- 「시작 전에 구호를 외친다 (4-5)」 5일 시행, 9일차 만료\n- 「한 손으로만 한다 (5-0)」 5일 시행, 10일차 만료\n- 「틀린 칸은 두 번 센다」 5일 시행, 11일차 만료\n- 「소리 없이 한다 (8-5)」 5일 시행, 13일차 만료\n- 「점수는 절반만 센다 (9-4)」 5일 시행, 14일차 만료\n- 「한 손으로만 한다 (10-4)」 5일 시행, 15일차 만료\n- 「점수는 절반만 센다 (11-2)」 5일 시행, 16일차 만료\n- 「점수는 절반만 센다 (12-2)」 5일 시행, 17일차 만료"
+}

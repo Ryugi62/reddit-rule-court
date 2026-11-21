@@ -39,3 +39,10 @@ domain ← application ← adapters ← infrastructure.
 - adapters/: 가짜 구현(fakes.py), Devvit 포트 대응표는 docs/devvit-ports.md
 - infrastructure/: 모의 진행 스크립트(simulate.py), devvit.json 골격
 레포 이름: rule-court (룰 법정 — 룰·판례·일몰의 비유).
+
+## 단위 2 (2026-11-21) — TS 서버 어댑터·번들·첫 화면
+- 비목표 갱신: 「UI」 중 **첫 화면 정적 렌더(오늘의 룰 한 줄 + 시작, 탭 대상 ≥44px)**만 연다. 퍼즐·인터랙션·Devvit 업로드·playtest·개발자 등록·게시·제출은 그대로 비목표.
+- 구조(TS): `src/domain`(순수) ← `src/application`(포트·runTurn) ← `src/adapters`(`devvit/`: commentSource·stateStore·postPublisher·handlers + 가짜) ← `src/server`(Hono 진입).
+- 숫자 성공 조건: TS 시험 ≥20(`npm test`) · Python 18일 모의 표·종료 카드와 TS 결과 글자 일치(fixtures/sim18.json) · `tsc` 오류 0 · `npm run build` 번들 생성(로그인 불필요) · 390×844 캡처 1장.
+- 회차 규칙(Devvit): day회차에 읽는 댓글 = (day-1)일차에 올린 글의 getComments(top, 100). 글 id는 redis `rc:post:<day>`, 상태는 `rc:state`(JSON), 글별 댓글 수는 `rc:count:<postId>`.
+- 한계: 실물 reddit·redis·scheduler 호출은 가짜로만 시험. 번들이 Devvit 런타임에서 부팅되는지는 계정 승인 뒤 playtest로만 확인된다.
