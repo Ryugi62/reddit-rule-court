@@ -67,3 +67,18 @@ domain ← application ← adapters ← infrastructure.
 
 ### UI 수용기준 (notes/원칙-디자인 체크리스트 10 구체화 · 주 화면: mobile)
 1. 모바일 퍼스트: 카드 폭 390, viewport 메타, 가로 스크롤 0. 2. 한 화면 한 질문: 입력 없음(읽기 전용 카드), 오늘의 룰 1줄이 주인공. 3. 타이포: 룰 26px 굵게 · 목록·판례 16px · 소제목 14px · 보조 13px(최소). 4. 여백: 간격 8·16·24 배수, 라운드 16. 5. 버튼: 해당 없음(정적 카드, 탭 대상 없음). 6. 숫자 먼저: 하단 누적 숫자 3칸 28px(채택·만료 판례·평균 수명). 7. 근거는 접힘: 해당 없음(표는 summary.md로 분리). 8. 마이크로카피: 「시행 중인 룰」「오늘 만료된 판례」 평문, 없으면 「오늘 만료된 룰 없음」. 9. 색: 흰 배경 + 파랑 #1b64da + 만료 빨강, 글자 대비 ≥4.5:1(`ui_audit` contrast). 10. 성능: 외부 폰트·CDN 0(`ui_audit` external_dep).
+
+## 단위 6 (2026-11-21) — 계정 없이 도는 60초 한 판
+- 목적: 모의 심사 공통 감점 「시작 버튼 뒤 60초 한 판 없음」을 닫는다. 로컬 브라우저에서 시작 → 오늘의 룰 읽기 → 댓글 후보 3개 중 1개 투표 → 내일의 룰 확정 + 판례 1줄까지 한 판. 입력은 fixtures/sim18.json(새 규칙 0), 댓글은 합성이다.
+- 비목표: Devvit 로그인·업로드·playtest·개발자 등록·공개 게시·제출·가입·결제. 실제 레딧 댓글·실제 사용자 투표는 다루지 않는다(가짜 Devvit 어댑터 = 기존 FakeCommentSource).
+- 유비쿼터스 언어: 한 판(Round) = 하루 회차 1개를 사람이 직접 진행. 후보(Candidate) = 그날 적격 댓글 중 문장이 서로 다른 점수 상위 3개(같은 문장은 높은 점수 1개). 내 표(Vote) = 고른 후보에 +5점(VOTE_BONUS)을 더해 도메인 advance가 채택을 정한다. 결과(Outcome) = 내일의 룰·그날 만료 판례·걸린 시간(elapsedMs). 단계(Phase) = ready → rule → vote → result.
+- 구조: `src/application/round.ts`(상태 기계, 시계는 인자로 받음, domain만 import) ← `src/client/roundView.ts`(HTML 문자열 렌더, 순수) ← `src/client/roundMain.ts`(DOM 연결, 번들 `docs/play/play.js`). 도메인은 변경 없음.
+- Given/When/Then:
+  - G 단계 ready / W 시작 / T 단계 rule, 오늘의 룰 문장 표시.
+  - G 단계 rule / W 후보 보기 / T 단계 vote, 후보 정확히 3개(문장 중복 0).
+  - G 단계 vote, 후보 A·B·C / W B에 투표 / T 단계 result, B 점수 +5 반영한 advance 결과가 내일의 룰이 된다(B 원점수 + 5가 최고일 때 B가 채택).
+  - G 그날 만료되는 룰이 있음 / W 결과 / T 판례 1줄 `「문장」 N일 시행, D일차 만료` 표시. 없으면 「오늘 만료된 룰 없음」.
+  - G 시작~투표 사이 60초 초과 / W 투표 / T 결과는 나오되 within60s=false.
+  - G 잘못된 단계에서 조작(ready에서 투표 등) / T 상태 불변.
+- 숫자 성공 조건: TS 시험 ≥60(`npm test`) · tsc 오류 0 · build 성공 · 실제 클릭 한 판 걸린 시간 ≤60초(Playwright 녹화로 실측) · 390폭 캡처 3장(시작·투표·결과) · 가로 스크롤 0 · 탭 대상 ≥44px · 한 판 경로에 Devvit import 0.
+- UI 수용기준(단위 4 기준 준용): 모바일 390 폭, 한 화면 한 질문(룰 읽기 / 3택 투표 / 결과), 버튼 높이 ≥56px, 외부 폰트·CDN 0, 글자 최소 13px.

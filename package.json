@@ -8,7 +8,8 @@
   "validate-config": "node scripts/validate-devvit-config.mjs",
   "build": "node scripts/build.mjs",
   "first-screen": "node scripts/render-first-screen.mjs",
-  "login": "devvit login"
+  "login": "devvit login",
+  "build-play": "node scripts/build-play.mjs"
  },
  "dependencies": {
   "@devvit/web": "0.15.4",
