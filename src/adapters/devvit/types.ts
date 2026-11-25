@@ -4,11 +4,14 @@ export interface DevvitCommentLike {
 }
 export interface RedditLike {
   getComments(o: { postId: `t3_${string}`; sort: 'top'; limit: number; pageSize: number }): { all(): Promise<DevvitCommentLike[]> };
+  submitComment(o: { id: `t3_${string}`; text: string; runAs: 'USER' }): Promise<{ id: string }>;
   submitCustomPost(o: { subredditName: string; title: string; splash: { appDisplayName: string } }): Promise<{ id: string }>;
 }
 export interface RedisLike {
   get(key: string): Promise<string | undefined>;
   set(key: string, value: string): Promise<unknown>;
   incrBy(key: string, value: number): Promise<number>;
+  del(...keys: string[]): Promise<unknown>;
+  expire(key: string, seconds: number): Promise<unknown>;
 }
 export interface Deps { reddit: RedditLike; redis: RedisLike; subredditName: string }

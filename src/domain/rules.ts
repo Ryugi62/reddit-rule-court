@@ -7,8 +7,8 @@ export const BANNED_WORDS = ['씨발', '병신', 'fuck', 'shit', 'nsfw'];
 const URL_RE = /(https?:\/\/|www\.)/i;
 
 export interface Comment { id: string; author: string; body: string; score: number; seq: number; removed: boolean }
-export interface Rule { id: string; text: string; adoptedDay: number; lifespanDays: number; author: string; score: number }
-export interface Precedent { ruleId: string; expiredDay: number; line: string }
+export interface Rule { id: string; text: string; adoptedDay: number; lifespanDays: number; author: string; score: number; commentId?: string }
+export interface Precedent { ruleId: string; expiredDay: number; line: string; commentId?: string; adoptedDay?: number }
 export interface Ledger { rulesAdopted: number; precedents: number; daysWithoutAdoption: number; commentsSeen: number }
 export interface State { day: number; active: Rule[]; precedents: Precedent[]; ledger: Ledger }
 
@@ -53,7 +53,7 @@ export function sunset(active: Rule[], day: number): { keep: Rule[]; gone: Prece
   const keep: Rule[] = [];
   const gone: Precedent[] = [];
   for (const r of active) {
-    if (expiresDay(r) <= day) gone.push({ ruleId: r.id, expiredDay: day, line: precedentLine(r, day) });
+    if (expiresDay(r) <= day) gone.push({ ruleId: r.id, expiredDay: day, line: precedentLine(r, day), commentId: r.commentId, adoptedDay: r.adoptedDay });
     else keep.push(r);
   }
   return { keep, gone };
@@ -75,7 +75,7 @@ export function advance(s: State, comments: Comment[], lifespanDays: number = DE
   if (winner === null) daysWithoutAdoption += 1;
   else {
     active = [...keep, { id: `r${rulesAdopted + 1}`, text: normalize(winner.body), adoptedDay: day,
-      lifespanDays, author: winner.author, score: winner.score }];
+      lifespanDays, author: winner.author, score: winner.score, commentId: winner.id }];
     rulesAdopted += 1;
   }
   return {
@@ -83,6 +83,23 @@ export function advance(s: State, comments: Comment[], lifespanDays: number = DE
     ledger: { rulesAdopted, daysWithoutAdoption, precedents: s.ledger.precedents + gone.length,
       commentsSeen: s.ledger.commentsSeen + comments.length },
   };
+}
+
+export const DELETED_LINE = '[deleted]';
+
+/** 법·판례의 출처(잊기 조건이 보는 면). */
+export interface Source { commentId?: string; adoptedDay?: number }
+
+/** Devvit Rules 삭제 의무: 출처가 지워진 법은 시행 목록에서 빼고, 판례가 된 것은 원문·출처를 지운다. 축적 숫자는 내용이 아니라 그대로. 입력 불변. */
+export function forget(s: State, isGone: (src: Source) => boolean): State {
+  const active = s.active.filter((r) => !isGone(r));
+  let touched = active.length !== s.active.length;
+  const precedents = s.precedents.map((p) => {
+    if (p.line === DELETED_LINE || !isGone(p)) return p;
+    touched = true;
+    return { ruleId: p.ruleId, expiredDay: p.expiredDay, line: DELETED_LINE };
+  });
+  return touched ? { ...s, active, precedents } : s;
 }
 
 export function endCard(s: State): string {

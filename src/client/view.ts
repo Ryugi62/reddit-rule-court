@@ -1,0 +1,103 @@
+import type { Today } from '../application/bills.ts';
+import type { Game } from '../application/play.ts';
+import { billText, COLORS, judge, PARITIES, SHAPES, type Bill, type Exhibit } from '../domain/law.ts';
+
+const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const INK: Record<string, string> = { red: '#c8321f', blue: '#1f5fae', green: '#2c7a3f', yellow: '#e0a800' };
+const PATHS: Record<string, string> = {
+  circle: '<circle cx="60" cy="60" r="50"/>', square: '<rect x="14" y="14" width="92" height="92" rx="4"/>',
+  triangle: '<path d="M60 10 112 104H8z"/>', star: '<path d="m60 6 15 36 39 3-30 25 9 38-33-20-33 20 9-38L6 45l39-3z"/>',
+};
+
+export const CSS = `*{box-sizing:border-box}html{background:#143a30}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Roboto,"Segoe UI",Arial,sans-serif;color:#fbf3df;background:#143a30;overflow-x:hidden}
+#app{max-width:440px;height:100vh;height:100dvh;max-height:760px;min-height:512px;margin:0 auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+h1{font-size:32px;line-height:1.1;margin:0;font-weight:800}.kick{font-size:16px;line-height:20px;margin:0;color:#d9c79a}
+p{font-size:16px;line-height:24px;margin:0}.big{font-size:40px;line-height:40px;font-weight:800;margin:0}
+ol{list-style:none;margin:0;padding:4px 12px;background:#fbf3df;color:#1d1a14;border-radius:4px}
+li{display:flex;justify-content:space-between;gap:8px;font-size:16px;line-height:24px}li+li{border-top:1px solid #cdbd92}
+li small{font-size:14px;background:inherit;color:inherit;white-space:nowrap}
+li.hit{background:#ffd34d;font-weight:700;margin:0 -8px;padding:0 8px}
+button{min-height:56px;border:0;border-radius:4px;background:#fbf3df;color:#1d1a14;font:700 18px ui-sans-serif,system-ui,-apple-system,Roboto,Arial,sans-serif;padding:4px 16px;cursor:pointer;transition:transform .08s}
+button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}button[disabled]{opacity:.5}
+.go{background:#ffd34d;width:100%}.bar{margin-top:auto;display:flex;gap:8px}.bar button{flex:1}
+.ban{background:#b3261a;color:#fff}.allow{background:#fbf3df}
+.desk{flex:1;min-height:136px;display:flex;align-items:center;justify-content:center;position:relative}
+.tag{width:160px;height:136px;background:#e6c78d;color:#1d1a14;border-radius:24px 24px 4px 4px;padding:24px 8px 4px;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;animation:drop .16s ease-out}
+.tag:before{content:"";position:absolute;top:8px;left:74px;width:12px;height:12px;border-radius:50%;background:#143a30}
+.tag svg{width:76px;height:76px;background:#fff;border-radius:4px;padding:4px}
+.tag p{font:600 14px/20px ui-monospace,Menlo,Consolas,monospace}svg text{font:800 34px system-ui,Arial,sans-serif;text-anchor:middle}
+.stamp{position:absolute;right:0;top:50%;padding:4px 8px;border:3px solid;border-radius:4px;font:800 18px/24px ui-monospace,Menlo,Consolas,monospace;background:#fbf3df;transform:translateY(-50%) rotate(-8deg);animation:thump .18s ease-out}
+.stamp.b{background:#fbf3df;color:#a3180c}.stamp.a{background:#fbf3df;color:#1c5a30}
+.note{min-height:48px;display:flex;align-items:center;gap:12px}.note .stamp{position:static;flex:none;transform:rotate(-4deg);animation-name:thumpin}.desk .stamp{right:calc(50% - 148px)}.bad{color:#ffb4a6;font-weight:700}.ok{color:#a8e6b4;font-weight:700}
+.sheet{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.cell{height:40px;border-radius:4px;background:#fbf3df;display:flex;align-items:center;justify-content:center;gap:4px;color:#1d1a14;font:800 16px system-ui,sans-serif}
+.cell svg{width:20px;height:20px}.cell.miss{background:#f3b8ab}.cell.none{background:#2c5548}
+.picks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.picks button{font-size:14px;padding:4px;min-height:48px}
+.picks button[aria-pressed=true]{background:#ffd34d;box-shadow:inset 0 0 0 3px #1d1a14}
+@keyframes drop{from{transform:translateY(-24px) rotate(-4deg);opacity:0}}
+@keyframes thump{from{transform:translateY(-50%) rotate(-8deg) scale(1.3);opacity:0}}@keyframes thumpin{from{transform:rotate(-4deg) scale(1.2);opacity:0}}
+@media (max-width:360px){h1{font-size:28px}.big{font-size:32px;line-height:32px}.cell{height:36px}#app{padding:8px 12px;gap:6px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
+
+const name = (e: Exhibit): string => `${e.color} ${e.shape} ${e.number}`;
+const lawList = (t: Today, hit: string | null = null, days = true): string => `<ol>${t.laws.map((l) =>
+  `<li${l.text === hit ? ' class="hit"' : ''}><span>${esc(l.text)}</span>${days ? `<small>${l.house ? 'house law' : `${l.daysLeft} day${l.daysLeft === 1 ? '' : 's'} left`}</small>` : ''}</li>`).join('')}</ol>`;
+
+const figure = (e: Exhibit, number: boolean): string => `<svg viewBox="0 0 120 120" fill="${INK[e.color]}" stroke="#1d1a14" stroke-width="3" role="img" aria-label="${name(e)}">${PATHS[e.shape]}`
+  + (number ? `<text x="60" y="${e.shape === 'triangle' ? 92 : 72}" stroke="none" fill="${e.color === 'yellow' ? '#1d1a14' : '#fff'}">${e.number}</text>` : '') + '</svg>';
+
+export const exhibit = (e: Exhibit, stamp = ''): string => `<div class="desk"><div class="tag">${figure(e, true)}<p>${name(e)}</p></div>${stamp}</div>`;
+const stampOf = (v: Bill['verdict']): string => `<span class="stamp ${v === 'ban' ? 'b' : 'a'}">${v === 'ban' ? 'BANNED' : 'ALLOWED'}</span>`;
+
+/** 맨 위 법이 실제로 가르는 증거물 1개(첫 화면 예시). */
+export function sample(laws: string[]): Exhibit | null {
+  for (const color of COLORS) for (const shape of SHAPES) for (let number = 1; number <= 9; number++) {
+    const e = { color, shape, number };
+    if (judge(laws, e).law === laws[0]) return e;
+  }
+  return null;
+}
+const sheet = (g: Game): string => `<div class="sheet">${g.exhibits.map((e, i) => {
+  const h = g.history[i];
+  return `<div class="cell ${h ? (h.ok ? 'hit' : 'miss') : 'none'}" aria-label="${name(e)}: ${h ? (h.ok ? 'right' : 'wrong') : 'not ruled'}">${h ? figure(e, false) + (h.ok ? '\u2713' : '\u2717') : ''}</div>`;
+}).join('')}</div>`;
+
+export interface Draft { verdict: Bill['verdict']; parity?: Bill['parity']; color?: Bill['color']; shape?: Bill['shape'] }
+export interface Extra { draft: Draft; filed: string; error: string; building: boolean; streak: number; courtAccuracy: number; plays: number }
+
+export function draftText(d: Draft): string | null { return d.parity || d.color || d.shape ? billText(d as Bill) : null; }
+
+export function render(t: Today, g: Game, x: Extra): string {
+  if (!t.open) return `<h1>Court adjourned</h1><p>This docket is closed. Open today's post to rule on Day ${t.day}.</p>${lawList(t)}`;
+  if (g.phase === 'ready') {
+    const e = sample(t.laws.map((l) => l.text));
+    return `<p class="kick">Day ${t.day}${t.demo ? ' · Practice court, sample laws' : ''}</p><h1>Rule Court</h1>
+<p>Rule on 12 exhibits in 60 seconds. If two laws clash, the higher one wins.</p>${lawList(t, t.laws[0].text)}
+${e ? exhibit(e, stampOf(judge([t.laws[0].text], e).verdict)) : ''}
+<div class="bar"><button class="go" id="start">Take the bench</button></div>`;
+  }
+  if (g.phase === 'play') {
+    const prev = g.history.at(-1);
+    const n = !prev || g.last === null ? '' : g.last === 'right' ? `<span class="ok">Upheld.</span> ${prev.law ? `"${esc(prev.law)}"` : 'No law covers it.'}`
+      : `<span class="bad">Overturned.</span> ${g.last.law ? `"${esc(g.last.law)}": ${g.last.right} the ${name(g.last.exhibit)}.` : `No law covers the ${name(g.last.exhibit)}: allow.`}`;
+    return `<p class="kick">Exhibit ${g.index + 1} of ${g.exhibits.length} · <span id="clock"></span></p>${lawList(t, prev?.law ?? null, false)}
+${exhibit(g.exhibits[g.index])}
+<p class="note" aria-live="polite">${prev ? stampOf(prev.verdict) : ''}<span>${n}</span></p><div class="bar"><button class="ban" data-v="ban">Ban</button><button class="allow" data-v="allow">Allow</button></div>`;
+  }
+  if (x.building) {
+    const row = (k: string, vals: readonly string[], cur?: string): string =>
+      `<div class="picks">${vals.map((v) => `<button data-k="${k}" data-val="${v}" aria-pressed="${cur === v}">${v}</button>`).join('')}</div>`;
+    const txt = draftText(x.draft);
+    return `<p class="kick">Write tomorrow's law</p><h1>${txt ? esc(txt) : 'Pick a target'}</h1>
+${row('verdict', ['ban', 'allow'], x.draft.verdict)}${row('parity', PARITIES, x.draft.parity)}${row('color', COLORS, x.draft.color)}${row('shape', SHAPES, x.draft.shape)}
+${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}${x.error ? '' : '<p>Posted by the Rule Court app as a comment on today\'s post. The top bill is law tomorrow.</p>'}
+<div class="bar"><button class="go" id="file" ${txt ? '' : 'disabled'}>File this bill</button></div>`;
+  }
+  const floorList = t.floor.length ? `<ol>${t.floor.map((f) => `<li><span>${esc(f.text)}</span><small>${f.score} points</small></li>`).join('')}</ol>` : '<p>No bills yet. Yours would lead.</p>';
+  const expiring = t.laws.filter((l) => !l.house && l.daysLeft === 1).map((l) => `"${esc(l.text)}"`).join(', ');
+  return `<p class="kick">Day ${t.day} ruling${x.streak ? ` · ${x.streak}-day streak` : ''}</p><p class="big">${g.correct} of ${g.exhibits.length}</p>${sheet(g)}
+<p>${(g.elapsedMs / 1000).toFixed(1)} seconds.${x.plays ? ` ${x.plays} judges today average ${x.courtAccuracy}%.` : ''} ${t.adopted} laws passed, ${t.retired} retired.${expiring ? ` Expires tonight: ${expiring}.` : ''}</p>
+${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}<p class="kick">Leading bills for tomorrow</p>${floorList}
+${x.filed ? `<p class="ok">${t.demo ? 'Practice only, not posted' : 'Filed'}: ${esc(x.filed)}</p>` : ''}
+<div class="bar"><button class="go" id="build">${x.filed ? 'Write another bill' : 'Write a bill'}</button></div>`;
+}

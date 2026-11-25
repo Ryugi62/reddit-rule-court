@@ -13,13 +13,17 @@ export class DevvitCommentSource implements CommentSource {
 
   async commentsForDay(day: number): Promise<Comment[]> {
     const postId = await this.redis.get(keyPost(day - 1));
-    if (!postId) return [];
+    return postId ? this.commentsOfPost(postId) : [];
+  }
+
+  async commentsOfPost(postId: string): Promise<Comment[]> {
     const list = await this.reddit
       .getComments({ postId: postId as `t3_${string}`, sort: 'top', limit: COMMENT_LIMIT, pageSize: COMMENT_LIMIT })
       .all();
     // seq = 작성 시각 오름차순 순번(같은 시각이면 id 순) — 동점 판정용
     const order = [...list].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || (a.id < b.id ? -1 : 1));
     const seq = new Map(order.map((c, i) => [c.id, i]));
-    return list.map((c) => ({ id: c.id, author: c.authorName, body: c.body, score: c.score, seq: seq.get(c.id)!, removed: c.removed }));
+    // 작성자 이름은 읽지 않는다(Devvit Rules 계정 삭제 의무 — 저장소에 남길 이름 자체를 받지 않음).
+    return list.map((c) => ({ id: c.id, author: '', body: c.body, score: c.score, seq: seq.get(c.id)!, removed: c.removed }));
   }
 }

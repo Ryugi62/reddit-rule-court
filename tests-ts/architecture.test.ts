@@ -8,4 +8,4 @@ const imports = (dir: string): string[] =>
 
 test('TS 도메인은 아무것도 import하지 않는다', () => assert.deepEqual(imports('domain'), []));
 test('TS application은 domain만 import한다(adapters·server 금지)', () =>
-  assert.deepEqual(imports('application').filter((m) => !/^\.\.?\/(\.\.\/domain\/)?(rules|ports)\.ts$|^\.\/ports\.ts$|^\.\.\/domain\/rules\.ts$/.test(m)), []));
+  assert.deepEqual(imports('application').filter((m) => !/^\.\.?\/(\.\.\/domain\/)?(rules|ports|law)\.ts$|^\.\/ports\.ts$|^\.\.\/domain\/(rules|law)\.ts$/.test(m)), []));

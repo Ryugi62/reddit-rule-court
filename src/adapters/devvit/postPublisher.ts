@@ -1,5 +1,5 @@
 import type { PostPublisher } from '../../application/ports.ts';
-import { keyPost } from './keys.ts';
+import { keyDay, keyPost } from './keys.ts';
 import type { RedditLike, RedisLike } from './types.ts';
 
 export class DevvitPostPublisher implements PostPublisher {
@@ -15,9 +15,10 @@ export class DevvitPostPublisher implements PostPublisher {
     if (existing) return existing;
     const post = await this.reddit.submitCustomPost({
       subredditName: this.subredditName,
-      title: `[${day}일차] 오늘의 룰: ${ruleText}`,
-      splash: { appDisplayName: 'rule-court' },
+      title: `Rule Court, Day ${day}: ${ruleText}`,
+      splash: { appDisplayName: 'Rule Court' },
     });
+    await this.redis.set(keyDay(post.id), String(day));
     await this.redis.set(keyPost(day), post.id);
     return post.id;
   }

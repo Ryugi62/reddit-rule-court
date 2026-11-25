@@ -14,11 +14,16 @@
     "entry": "dist/server/index.cjs"
   },
   "permissions": {
-    "reddit": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user"
+    },
     "redis": true
   },
   "triggers": {
-    "onCommentSubmit": "/internal/triggers/comment-submit"
+    "onCommentSubmit": "/internal/triggers/comment-submit",
+    "onCommentDelete": "/internal/triggers/comment-delete",
+    "onPostDelete": "/internal/triggers/post-delete"
   },
   "scheduler": {
     "tasks": {

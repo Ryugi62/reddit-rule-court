@@ -5,6 +5,9 @@ export class FakeRedis implements RedisLike {
   async get(k: string) { return this.data.get(k); }
   async set(k: string, v: string) { this.data.set(k, v); return 'OK'; }
   async incrBy(k: string, n: number) { const v = Number(this.data.get(k) ?? 0) + n; this.data.set(k, String(v)); return v; }
+  ttl = new Map<string, number>();
+  async del(...ks: string[]) { for (const k of ks) { this.data.delete(k); this.ttl.delete(k); } }
+  async expire(k: string, sec: number) { if (this.data.has(k)) this.ttl.set(k, sec); }
 }
 
 export class FakeReddit implements RedditLike {
@@ -18,6 +21,8 @@ export class FakeReddit implements RedditLike {
     this.getCommentsCalls.push(o);
     return { all: async () => this.commentsByPost.get(o.postId) ?? [] };
   }
+  bills: Array<{ id: string; text: string; runAs: string }> = [];
+  async submitComment(o: { id: `t3_${string}`; text: string; runAs: 'USER' }) { this.bills.push(o); return { id: `t1_fake${this.bills.length}` }; }
   async submitCustomPost(o: { subredditName: string; title: string; splash: { appDisplayName: string } }) {
     this.submitAttempts++;
     if (this.failFirst > 0) { this.failFirst--; throw new Error('submit failed'); }

@@ -95,3 +95,69 @@ domain ← application ← adapters ← infrastructure.
   - G 꼬리표를 떼서 같은 문장이 둘이 됨 / W 후보 / T 같은 문장은 높은 점수 1개(기존 후보 규칙).
 - 숫자 성공 조건: TS 시험 ≥75 · tsc 오류 0 · build 성공(서버+클라이언트 한 명령) · validate-config 통과 · 화면 꼬리표 0 · 실제 클릭 한 판 ≤60초 · 390폭 캡처 3장(번들에서) · 진입 번들 시작~결과 클릭 경로에 Devvit import 0.
 - 한계: Devvit 웹뷰에서의 부팅·서버 API 호출은 계정 승인 뒤 playtest로만 확인.
+
+## 단위 8 (2026-11-25) — 룰이 플레이를 바꾸는 한 판 + 영어 화면 + README
+- 목적: 모의 2판 공통 감점 「룰을 앱이 강제하지 않는다·즐기는 플레이가 없다」(D8)·화면 한국어(D12)·종료 카드 유도 없음(D7)·README 없음(D6)·만료 겹침 시험 없음(D10)을 닫는다.
+- 놀이: 증거물(Exhibit = 색 4 × 모양 4 × 숫자 1~9) 12개를 시행 중인 법(최대 5개)에 비춰 ALLOW/BAN으로 판정한다. 60초. 새 법이 옛 법을 이긴다. 법이 만료되면 다음 날 판정이 바뀐다.
+- 유비쿼터스 언어: 법안(Bill) = 정해진 문법에 맞는 댓글. 법(Law) = 채택된 법안. 판정(Verdict) = ban|allow. 사건 묶음(Docket) = 그날 증거물 12개(일차로 결정, 모두에게 같다). 시드 법 = `Ban red`.
+- 문법: `(Ban|Allow) [even|odd] [red|blue|green|yellow] [circles|squares|triangles|stars]`, 속성 ≥1, 대소문자·단복수·끝 마침표 무시. 문법 밖 댓글은 잡담이라 법안이 아니다.
+- Given/When/Then:
+  - G 법 `Ban red`(1일) 뒤 `Allow red stars`(2일) / W 빨간 별 / T allow, 빨간 원 / T ban.
+  - G 법 만료일과 새 채택일이 같은 날 / W advance / T 만료가 먼저라 같은 문장을 다시 채택할 수 있다.
+  - G 문법 밖 최고 득표 댓글 / W 하루 회차 / T 건너뛰고 다음 법안.
+  - G 같은 일차 / W Docket 두 번 / T 같다. 일차가 바뀌면 다르다(3회 날짜 경계).
+  - G 법이 매치를 가른다 / T Docket은 ban 6 · allow 6(가능할 때).
+  - G 60초 초과 / W 판정 / T 게임 종료, 그 판정은 세지 않는다.
+  - G 같은 사용자가 같은 날 두 번 끝냄 / T 연속일·집계는 1번만.
+  - G 지난 날 글 / W 열기 / T 닫힌 법정, 법안 제출 거부.
+- 서버 API: GET /api/today · POST /api/finish · POST /api/bill(사용자가 「File」을 눌렀을 때만 그 사용자 이름으로 댓글 1개). 응답은 전부 서버가 판정.
+- 숫자 성공 조건: 시험 ≥85 실패 0 · tsc 0 · build 성공 · validate-config 통과 · 클라이언트 번들 속 한글 0 · 390 가로 스크롤 0·버튼 ≥56px · 60일 Docket 전수에서 판정 양쪽 존재.
+- 비목표: 개발자 등록·업로드·playtest·게시·제출.
+
+### UI 수용기준 (주 화면: mobile)
+한 화면 한 질문(증거물 1개) · 첫 화면 이름+날짜(Day N)+시작 버튼 · 본문 ≥16px · 버튼 ≥56px · 색은 이름도 함께 적는다(색각) · 외부 폰트·CDN 0 · 오답이면 어느 법이 갈랐는지 1줄.
+
+## 단위 9 (2026-11-25) — 512px 인라인에 맞는 증거물 보관소 화면
+- 목적: ① Devvit 인라인 높이 상한 512px(`devvit` config 스키마: 72~512)에서 플레이 화면이 626px라 판정 버튼이 화면 밖이던 결함을 없앤다. ② 모의 r3 공통 감점 「도형뿐, 테마·움직임 근거 없음」을 닫는다.
+- 유비쿼터스 언어: 판정 기록(Ruling) = {증거물, 내 판정, 맞음, 가른 법}. 꼬리표(Tag) = 증거물 1개가 달린 종이. 도장(Stamp) = 직전 판정 표시. 판정표(Sheet) = 12개 판정 기록 요약.
+- Given/When/Then:
+  - G 한 판 / W n번 판정 / T `history` 길이 n, 각 행의 law가 `judge`와 같다. 시간 초과 판정은 안 남는다.
+  - G ready / W 첫 화면 / T 예시 꼬리표 1개가 맨 위 법이 실제로 가르는 증거물이고 도장이 그 판정이다.
+  - G 판정 직후 / W play 화면 / T 도장 1개 + 가른 법 줄이 강조된다(맞아도 틀려도). 법이 없으면 강조 0.
+  - G done / W 결과 / T 판정표 12칸, 맞음 수 = correct, 안 한 칸은 빈칸.
+  - G prefers-reduced-motion / T 움직임 0.
+- 숫자 성공 조건: 4화면 × 폭 390·343·320 × 높이 512에서 scrollHeight ≤512 · 가로 넘침 0 · 모든 버튼 ≥44px · 시험 ≥78 실패 0 · tsc 0 · 본문 ≥16px · 그라디언트 0 · 외부 자원 0.
+- 비목표: 소리, 레딧 테마 흉내(Snoo·karma), 업로드·등록·게시.
+
+### 화면 흐름(과업 수)
+| 화면 | 과업 수 | 과업 | 대안안(구성도) | 채택 |
+|---|---|---|---|---|
+| 시작 | 1 | 법 읽고 시작 | 예시 꼬리표 → 시작 | 유지(글 설명을 예시로 바꿈) |
+| 판정 | 1 | Ban/Allow | 법 목록 화면 → 증거물 화면 분리 | 유지 — 법을 외우게 하면 부담(J2 지적) |
+| 결과 | 1 | 결과 보고 법안 쓰기 | 결과 → 법안 목록 | 유지, 종료 화면 1개(공고 「Don't overwhelm players with multiple end screens」) |
+| 법안 | 1 | 대상 고르고 File | 속성별 4스텝 | 유지 — 4탭이 1화면에 들어감 |
+
+## 단위 11 (2026-11-25) — Devvit Rules 삭제 의무(조건표 93 선행)
+- 목적: Devvit Rules 원문 「On PostDelete and CommentDelete event triggers, you must delete all content related to the post and/or comment … This includes data that is in the Redis/KVs」·「When a user account is deleted, the related user ID (t2_*) must be completely removed from your hosted datastores」(https://developers.reddit.com/docs/devvit_rules, raw/2026-11-25-실측-reddit-해커톤-수상작-유사게임.md)를 코드로 지킨다. 단위 10에서 찾은 결함(트리거 onCommentSubmit뿐·삭제 처리 0·Rule이 author 저장)을 닫는다.
+- 유비쿼터스 언어: 출처(source) = 법(Rule)이 태어난 댓글 id(`commentId`). 잊기(forget) = 그 출처의 법을 시행 목록에서 빼고, 이미 판례가 됐으면 판례 문장을 「[deleted]」로 바꾸는 일 — 축적 숫자(채택 수·판례 수)는 내용이 아니라 그대로 둔다. 사용자 흔적 = `rc:streak:<t2_id>` 키.
+- Given/When/Then:
+  - G 댓글 c1에서 태어난 법이 시행 중 / W CommentDelete(c1) / T 시행 목록에 c1 법 0, 작성자 이름 0, 채택 수 불변.
+  - G c1 법이 이미 판례 / W CommentDelete(c1) / T 판례 문장에 원문 0(「[deleted]」), 판례 수 불변.
+  - G 관계없는 댓글 삭제 / W CommentDelete(c9) / T 상태 불변(저장 안 함도 허용).
+  - G d일차 글 P에 rc:day·rc:count·rc:post:d 키, P 댓글에서 d+1일차 법 / W PostDelete(P) / T 세 키 삭제 + d+1일차 출처 법 잊기.
+  - G 사용자 기록 / W finish / T `rc:streak:<id>`에 만료 3일(259200초)이 걸린다 — Devvit Web 0.15.4 설정 스키마에 계정 삭제 트리거가 없어(onAccountDelete 0개, config-file.v1.json 트리거 21종 실측) t2_ id는 마지막 플레이 3일 뒤 저장소에서 스스로 사라진다.
+  - G 삭제 페이로드에 id 없음 / T null, 아무것도 안 함.
+- 숫자 성공 조건: 시험 ≥87 실패 0 · tsc 0 · validate-config 0 · devvit.json 트리거에 onCommentDelete·onPostDelete.
+- 비목표: 등록·업로드·playtest·게시. 실제 삭제 이벤트 페이로드 접두(t1_·t3_)는 playtest 전 미실측 — 양쪽 다 받는다.
+
+## 단위 19 (2026-11-26) — 법 0개 날·작성자 미보관·선례 대비·근거 폭 (레드팀 2·3·4·6·7문)
+- 목적: 레드팀 최대 패인 「앱 0 + 댓글 0이면 법 0 → 빈 판」(3문)과 난이도 곡선 없음(2문)을 닫고, 작성자 이름 보관(4문)·선례 1개만 댄 새로움 주장(6문)·1경로 결론(7문)을 없앤다.
+- 유비쿼터스 언어: 집 법(House law) = 커뮤니티 법이 모자랄 때 개발자가 정해 둔 하루짜리 법, 커뮤니티 법 뒤(낮은 우선순위)에만 붙는다. 요일 난이도(HOUSE_CURVE) = 회차 주 7일의 최소 법 수 1·2·2·3·3·4·4. 집 법 사슬 = 일반 금지 → 예외 허용 순서 4개, 주마다 다음 사슬(3개 순환).
+- Given/When/Then:
+  - G 댓글 0인 60일 / W 매일 사건 묶음 / T 판정에 Ban·Allow가 둘 다 있다(전부 Allow 판 0).
+  - G 댓글 0 / W 1~8일차 / T 법 수 1·2·2·3·3·4·4·1, 전부 house.
+  - G 커뮤니티 법 2개, 6일차(목표 4) / T 커뮤니티 2개가 앞, 집 법 2개가 뒤. 커뮤니티 5개면 집 법 0. 같은 문장은 집 법에서 뺀다.
+  - G 레딧 댓글 작성자 이름 / W 댓글 읽기→하루 회차→/api/today / T 상태·redis·API 어디에도 이름 0, laws 항목에 author 키 없음.
+  - G README·폼 / T 「show off their score」「done well before」「text and author」 0, 선례 7개 이름, 비교표에 Hustlers·Crown N Chaos, 「not yet observed」「we have not played」 표기.
+- 숫자 성공 조건: 시험 ≥112 실패 0 · tsc 0 · build 성공 · validate-config 0 · measure_viewport fail 0.
+- 비목표: 등록·업로드·playtest·게시·제출. 집 법 난이도가 사람에게 실제로 알맞은지는 플레이 시험 전 미실측.

@@ -54,10 +54,10 @@ test('CommentSource: top 정렬로 읽고 Comment로 변환(seq=작성시각 순
 });
 test('PostPublisher: 오늘의 룰을 제목으로 글을 올리고 일차→글 id 저장', async () => {
   const { redis, reddit } = mk();
-  const id = await new DevvitPostPublisher(reddit, redis, 'rule_court_dev').publish(2, '거꾸로 입력한다');
+  const id = await new DevvitPostPublisher(reddit, redis, 'rule_court_dev').publish(2, 'Ban odd');
   assert.equal(reddit.submitted.length, 1);
   assert.equal(reddit.submitted[0].subredditName, 'rule_court_dev');
-  assert.ok(reddit.submitted[0].title.includes('거꾸로 입력한다') && reddit.submitted[0].title.includes('2일차'));
+  assert.ok(reddit.submitted[0].title.includes('Ban odd') && reddit.submitted[0].title.includes('Day 2'));
   assert.equal(await redis.get('rc:post:2'), id);
 });
 test('onCommentSubmit: 글별 댓글 수를 1 올린다', async () => {
@@ -70,7 +70,7 @@ test('scheduler daily-turn: 1일차 — 댓글 없음, 시드 룰로 1일차 글
   const { redis, reddit, deps } = mk();
   const out = await handleDailyTurn(deps);
   assert.equal(out.day, 1);
-  assert.equal(out.todaysRule, '오늘은 제한 시간이 평소보다 짧다');
+  assert.equal(out.todaysRule, 'Ban red');
   assert.equal(reddit.submitted.length, 1);
   assert.equal(await redis.get('rc:post:1'), out.postId);
 });
@@ -78,13 +78,13 @@ test('scheduler daily-turn: 2일차 — 1일차 글의 최고 점수 댓글이 �
   const { redis, reddit, deps } = mk();
   const d1 = await handleDailyTurn(deps);
   reddit.commentsByPost.set(d1.postId, [
-    { id: 't1_a', authorName: 'amy', body: '한 손으로만 한다', score: 3, createdAt: new Date(1), removed: false },
-    { id: 't1_b', authorName: 'bob', body: '소리 없이 한다', score: 8, createdAt: new Date(2), removed: false },
+    { id: 't1_a', authorName: 'amy', body: 'ban blue', score: 3, createdAt: new Date(1), removed: false },
+    { id: 't1_b', authorName: 'bob', body: 'Ban even stars', score: 8, createdAt: new Date(2), removed: false },
   ]);
   const d2 = await handleDailyTurn(deps);
   assert.equal(d2.day, 2);
-  assert.equal(d2.todaysRule, '소리 없이 한다');
-  assert.ok(reddit.submitted[1].title.includes('소리 없이 한다'));
+  assert.equal(d2.todaysRule, 'Ban even stars');
+  assert.ok(reddit.submitted[1].title.includes('Ban even stars'));
   assert.equal(JSON.parse((await redis.get('rc:state'))!).ledger.rulesAdopted, 1);
 });
 test('daily-turn 재시도: 게시가 계속 실패하면 상태는 앞서지 않는다(day 0 유지, 3번 시도)', async () => {

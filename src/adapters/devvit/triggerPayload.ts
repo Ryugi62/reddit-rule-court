@@ -1,4 +1,4 @@
-import type { OnCommentSubmitRequest } from '@devvit/web/shared';
+import type { OnCommentDeleteRequest, OnCommentSubmitRequest, OnPostDeleteRequest } from '@devvit/web/shared';
 
 /**
  * onCommentSubmit 본문 → 글 id·댓글 id. 모양은 @devvit/protos events.d.ts의 CommentSubmit
@@ -10,4 +10,17 @@ export function parseCommentSubmit(b: OnCommentSubmitRequest | null | undefined)
   const commentId = b?.comment?.id;
   if (!raw || !commentId) return null;
   return { postId: raw.startsWith('t3_') ? raw : `t3_${raw}`, commentId };
+}
+
+const withPrefix = (p: string, id: string): string => (id.startsWith(p) ? id : `${p}${id}`);
+
+/** onCommentDelete 본문(CommentDelete{commentId, postId}) → 접두 붙인 id. 댓글 id가 없으면 null. */
+export function parseCommentDelete(b: OnCommentDeleteRequest | null | undefined): { commentId: string; postId: string } | null {
+  if (!b?.commentId) return null;
+  return { commentId: withPrefix('t1_', b.commentId), postId: b.postId ? withPrefix('t3_', b.postId) : '' };
+}
+
+/** onPostDelete 본문(PostDelete{postId}) → 접두 붙인 글 id. 없으면 null. */
+export function parsePostDelete(b: OnPostDeleteRequest | null | undefined): { postId: string } | null {
+  return b?.postId ? { postId: withPrefix('t3_', b.postId) } : null;
 }
