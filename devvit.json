@@ -17,7 +17,8 @@
   "permissions": {
     "reddit": {
       "enable": true,
-      "scope": "user"
+      "scope": "user",
+      "asUser": ["SUBMIT_COMMENT"]
     },
     "redis": true
   },

@@ -32,3 +32,10 @@ test('devvit.json: server.entry는 CLI처럼 server.dir(기본 dist/server) 기�
 test('devvit.json: 가리키는 파일이 없으면 잡는다', () => {
   assert.ok(validateDevvitConfig(cfg(), schema, () => false).length >= 2);
 });
+test('devvit.json: 코드가 runAs USER로 댓글을 쓰면 permissions.reddit.asUser에 SUBMIT_COMMENT — 11/30 실측 「UserActions plugin is not enabled」', () => {
+  const api = readFileSync('src/adapters/devvit/api.ts', 'utf8');
+  assert.match(api, /submitComment\([^)]*runAs: 'USER'/);
+  const r = cfg().permissions.reddit;
+  assert.ok(Array.isArray(r.asUser) && r.asUser.includes('SUBMIT_COMMENT'), 'asUser에 SUBMIT_COMMENT 없음');
+  assert.deepEqual(validateDevvitConfig(cfg(), schema, all), []);
+});

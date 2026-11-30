@@ -33,7 +33,7 @@ Inline posts are at most 512 px tall, so every screen had to fit without scrolli
 Deleted comments had to stop counting. The CommentDelete and PostDelete triggers remove a deleted bill's text from the store, the app never reads comment author names, and streak keys expire 3 days after your last play.
 
 ### Accomplishments that we're proud of
-The game is covered by 116 automated tests, from the rules engine to the 512 px screens, and some of them check that the numbers in the README and in this text match the code.
+The game is covered by 117 automated tests, from the rules engine to the 512 px screens, and some of them check that the numbers in the README and in this text match the code.
 
 ### What we learned
 Letting a comment shape tomorrow is not new on Reddit: Daily Dungeon, Hustlers and Crown N Chaos already do it. What was left was letting players write the law themselves, stacking up to five, letting the newer one win, and making every player apply them by hand. We also learned that quiet days are the normal case: one earlier winner's subreddit had no comments on 99 of its latest 100 posts, which is why house laws exist.
