@@ -22,6 +22,13 @@ test('devvit.json: 트리거 경로가 /internal/로 시작하지 않으면 잡�
   const c = cfg(); c.triggers.onCommentSubmit = '/x';
   assert.ok(validateDevvitConfig(c, schema, all).length > 0);
 });
+test('devvit.json: server.entry는 CLI처럼 server.dir(기본 dist/server) 기준으로 잰다 — 11/30 실측 dist/server/dist/server/index.cjs 사고', () => {
+  const seen: string[] = [];
+  const spy = (p: string) => { seen.push(p); return p === 'dist/server/index.cjs' || p.startsWith('dist/client/'); };
+  assert.deepEqual(validateDevvitConfig(cfg(), schema, spy), []);
+  assert.ok(seen.includes('dist/server/index.cjs'));
+  assert.ok(validateDevvitConfig({ server: { entry: 'dist/server/index.cjs' } }, schema, spy).some((e: string) => e.includes('dist/server/dist/server/index.cjs')));
+});
 test('devvit.json: 가리키는 파일이 없으면 잡는다', () => {
   assert.ok(validateDevvitConfig(cfg(), schema, () => false).length >= 2);
 });

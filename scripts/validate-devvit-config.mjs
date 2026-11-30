@@ -5,7 +5,9 @@ const require = createRequire(import.meta.url);
 const { Validator } = require('jsonschema');
 export function validateDevvitConfig(cfg, schema, exists = existsSync) {
   const errors = new Validator().validate(cfg, schema).errors.map((e) => `${e.property} ${e.message}`);
-  if (cfg.server?.entry && !exists(cfg.server.entry)) errors.push(`server.entry 없음: ${cfg.server.entry}`);
+  // CLI(@devvit/build-pack ESBuildPack.js:171)는 path.join(server.dir, server.entry) — dir 기본 dist/server
+  const serverEntry = cfg.server?.entry ? `${(cfg.server.dir ?? 'dist/server').replace(/\/$/, '')}/${cfg.server.entry}` : null;
+  if (serverEntry && !exists(serverEntry)) errors.push(`server.entry 없음: ${serverEntry}`);
   const dir = cfg.post?.dir;
   if (dir) for (const [n, e] of Object.entries(cfg.post.entrypoints ?? {})) {
     if (!/^\/?api\//.test(e.entry) && !exists(`${dir}/${e.entry.split('?')[0]}`)) errors.push(`post.entrypoints.${n}.entry 없음: ${dir}/${e.entry}`);
