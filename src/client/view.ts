@@ -86,7 +86,7 @@ export function draftText(d: Draft): string | null { return d.parity || d.color 
 
 export function render(t: Today, g: Game, x: Extra): string {
   if (!t.open) return `<p class="kick">Day ${t.postDay ?? t.day} docket</p><h1>Court adjourned</h1><p>This docket is closed. Open today's post to rule on Day ${t.day}.</p>
-<p class="kick">Laws that day</p>${lawList(t, null, false)}${t.floor.length ? `<p class="kick">Leading bills</p>${floorOf(t)}` : ''}${tally(t) ? `<p>${tally(t)}</p>` : ''}${t.todayPostId ? `<div class="bar"><button class="go" id="today">Go to today's court</button></div>` : ''}`;
+<p class="kick">Laws that day</p>${lawList(t, null, false)}${t.floor.length ? `<p class="kick">Leading bills, by upvotes</p>${floorOf(t)}` : ''}${tally(t) ? `<p>${tally(t)}</p>` : ''}${t.todayPostId ? `<div class="bar"><button class="go" id="today">Go to today's court</button></div>` : ''}`;
   if (g.phase === 'ready') {
     const e = sample(t.laws.map((l) => l.text));
     return `<p class="kick">Day ${t.day}${t.demo ? ' · Practice court, sample laws' : ''}</p><h1>Rule Court</h1>
@@ -115,8 +115,8 @@ ${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}${x.error ? '' : '<p>Poste
   const floorList = t.floor.length ? floorOf(t) : '<p>No bills yet. Yours would lead.</p>';
   const expiring = t.laws.filter((l) => !l.house && l.daysLeft === 1).map((l) => `"${esc(l.text)}"`).join(', ');
   return `<p class="kick">Day ${t.day} ruling${x.streak ? ` · ${x.streak}-day streak` : ''}</p><div class="verdict"><p class="big">${g.correct} of ${g.exhibits.length}</p><span class="rank${g.correct >= 10 ? ' top' : ''}">${rank(g.correct)}</span></div>${sheet(g)}
-<p>${(g.elapsedMs / 1000).toFixed(1)} seconds.${x.replay ? ' Replay, not counted: only your first ruling today counts.' : ''}${x.plays ? ` ${x.plays} ${x.plays === 1 ? 'judge today averages' : 'judges today average'} ${x.courtAccuracy}%.` : ''}${tally(t)}${expiring ? ` Expires tonight: ${expiring}.` : ''}</p>
-${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}<p class="kick">Leading bills for tomorrow</p>${floorList}
+<p>\u2713 right, \u2717 wrong. ${(g.elapsedMs / 1000).toFixed(1)} seconds.${x.replay ? ' Replay, not counted: only your first ruling today counts.' : ''}${x.plays ? ` ${x.plays} ${x.plays === 1 ? 'judge today averages' : 'judges today average'} ${x.courtAccuracy}%.` : ''}${tally(t)}${expiring ? ` Expires tonight: ${expiring}.` : ''}</p>
+${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}<p class="kick">Leading bills for tomorrow, by upvotes</p>${floorList}
 ${x.filed ? `<p class="ok">${t.demo ? 'Practice only, not posted' : 'Filed'}: ${esc(x.filed)}</p>` : ''}
 ${!t.demo && x.shared ? '<p class="ok">Posted to the comments by the Rule Court app.</p>' : ''}
 <div class="bar">${!t.demo && !x.shared ? '<button id="share">Post my grid</button>' : ''}<button class="go" id="build">${x.filed ? 'Write another bill' : 'Write a bill'}</button></div>`;
