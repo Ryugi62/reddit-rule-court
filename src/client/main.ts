@@ -33,7 +33,10 @@ async function send(): Promise<void> {
 
 function clock(): void {
   const el = document.getElementById('clock');
-  if (el) el.textContent = `${Math.max(0, Math.ceil((LIMIT_MS - (Date.now() - g.startedAt)) / 1000))} s`;
+  const left = Math.max(0, LIMIT_MS - (Date.now() - g.startedAt));
+  if (el) el.textContent = `${Math.ceil(left / 1000)} s`;
+  const fuse = document.getElementById('fuse');
+  if (fuse) fuse.style.width = `${(100 * left) / LIMIT_MS}%`;
 }
 
 function paint(): void {
@@ -50,6 +53,7 @@ function paint(): void {
     catch (e) { x.error = `Not shared: ${(e as Error).message}`; }
     paint();
   });
+  on('#back', () => { x.building = false; x.error = ''; paint(); });
   on('#build', () => { x.building = true; x.error = ''; paint(); });
   on('[data-k]', (el) => {
     const d = x.draft as unknown as Record<string, string | undefined>, k = el.dataset.k!, v = el.dataset.val!;

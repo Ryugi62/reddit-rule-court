@@ -34,6 +34,9 @@ button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #
 .cell svg{width:20px;height:20px}.cell.miss{background:#f3b8ab}.cell.none{background:#2c5548}
 .picks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.picks button{font-size:14px;padding:4px;min-height:48px}
 .picks button[aria-pressed=true]{background:#ffd34d;box-shadow:inset 0 0 0 3px #1d1a14}
+.pips{display:flex;gap:4px}.pip{flex:1;height:8px;border-radius:2px;background:#2c5548}.pip.ok{background:#a8e6b4}.pip.no{background:#f3b8ab}.pip.now{background:#fbf3df}
+.timer{height:6px;border-radius:3px;background:#2c5548;overflow:hidden}.timer i{display:block;height:100%;width:100%;background:#ffd34d;transition:width .25s linear}
+.verdict{display:flex;align-items:center;justify-content:space-between;gap:8px}.rank{flex:none;padding:4px 8px;border:3px solid;border-radius:4px;font:800 18px/24px ui-monospace,Menlo,Consolas,monospace;background:#fbf3df;color:#a3180c;transform:rotate(-6deg);animation:thumpin .28s ease-out}.rank.top{color:#1c5a30}
 @keyframes drop{from{transform:translateY(-24px) rotate(-4deg);opacity:0}}
 @keyframes thump{from{transform:translateY(-50%) rotate(-8deg) scale(1.3);opacity:0}}@keyframes thumpin{from{transform:rotate(-4deg) scale(1.2);opacity:0}}
 @media (max-width:360px){h1{font-size:28px}.big{font-size:32px;line-height:32px}.cell{height:36px}#app{padding:8px 12px;gap:6px}}
@@ -60,6 +63,13 @@ export function sample(laws: string[]): Exhibit | null {
 const sheet = (g: Game): string => `<div class="sheet">${g.exhibits.map((e, i) => {
   const h = g.history[i];
   return `<div class="cell ${h ? (h.ok ? 'hit' : 'miss') : 'none'}" aria-label="${name(e)}: ${h ? (h.ok ? 'right' : 'wrong') : 'not ruled'}">${h ? figure(e, false) + (h.ok ? '\u2713' : '\u2717') : ''}</div>`;
+}).join('')}</div>`;
+
+/** 점수에 맞는 법관 직함(종료 화면 도장). */
+export const rank = (correct: number): string => (correct >= 12 ? 'Chief Justice' : correct >= 10 ? 'Senior Judge' : correct >= 7 ? 'Judge' : 'Clerk');
+const pips = (g: Game): string => `<div class="pips" aria-hidden="true">${g.exhibits.map((_, i) => {
+  const h = g.history[i];
+  return `<i class="pip${h ? (h.ok ? ' ok' : ' no') : i === g.index ? ' now' : ''}"></i>`;
 }).join('')}</div>`;
 
 const floorOf = (t: Today): string => `<ol>${t.floor.map((f) => `<li><span>${esc(f.text)}</span><small>${f.score} ${f.score === 1 ? 'point' : 'points'}</small></li>`).join('')}</ol>`;
@@ -89,7 +99,7 @@ ${e ? `<p class="note sample"><span class="mini">${figure(e, true)}</span><span>
     const prev = g.history.at(-1);
     const n = !prev || g.last === null ? '' : g.last === 'right' ? `<span class="ok">Upheld.</span> ${prev.law ? `"${esc(prev.law)}"` : 'No law covers it.'}`
       : `<span class="bad">Overturned.</span> ${g.last.law ? `"${esc(g.last.law)}": ${g.last.right} the ${name(g.last.exhibit)}.` : `No law covers the ${name(g.last.exhibit)}: allow.`}`;
-    return `<p class="kick">Exhibit ${g.index + 1} of ${g.exhibits.length} · <span id="clock"></span></p>${lawList(t, prev?.law ?? null, false)}
+    return `<p class="kick">Exhibit ${g.index + 1} of ${g.exhibits.length} · <span id="clock"></span></p><div class="timer"><i id="fuse"></i></div>${pips(g)}${lawList(t, prev?.law ?? null, false)}
 ${exhibit(g.exhibits[g.index])}
 <p class="note" aria-live="polite">${prev ? stampOf(prev.verdict) : ''}<span>${n}</span></p><div class="bar"><button class="ban" data-v="ban">Ban</button><button class="allow" data-v="allow">Allow</button></div>`;
   }
@@ -100,11 +110,11 @@ ${exhibit(g.exhibits[g.index])}
     return `<p class="kick">Write tomorrow's law</p><h1>${txt ? esc(txt) : 'Pick a target'}</h1>
 ${row('verdict', ['ban', 'allow'], x.draft.verdict)}${row('parity', PARITIES, x.draft.parity)}${row('color', COLORS, x.draft.color)}${row('shape', SHAPES, x.draft.shape)}
 ${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}${x.error ? '' : '<p>Posted by the Rule Court app as a comment on today\'s post. The top bill is law tomorrow.</p>'}
-<div class="bar"><button class="go" id="file" ${txt ? '' : 'disabled'}>File this bill</button></div>`;
+<div class="bar"><button id="back">Back</button><button class="go" id="file" ${txt ? '' : 'disabled'}>File this bill</button></div>`;
   }
   const floorList = t.floor.length ? floorOf(t) : '<p>No bills yet. Yours would lead.</p>';
   const expiring = t.laws.filter((l) => !l.house && l.daysLeft === 1).map((l) => `"${esc(l.text)}"`).join(', ');
-  return `<p class="kick">Day ${t.day} ruling${x.streak ? ` · ${x.streak}-day streak` : ''}</p><p class="big">${g.correct} of ${g.exhibits.length}</p>${sheet(g)}
+  return `<p class="kick">Day ${t.day} ruling${x.streak ? ` · ${x.streak}-day streak` : ''}</p><div class="verdict"><p class="big">${g.correct} of ${g.exhibits.length}</p><span class="rank${g.correct >= 10 ? ' top' : ''}">${rank(g.correct)}</span></div>${sheet(g)}
 <p>${(g.elapsedMs / 1000).toFixed(1)} seconds.${x.replay ? ' Replay, not counted: only your first ruling today counts.' : ''}${x.plays ? ` ${x.plays} ${x.plays === 1 ? 'judge today averages' : 'judges today average'} ${x.courtAccuracy}%.` : ''}${tally(t)}${expiring ? ` Expires tonight: ${expiring}.` : ''}</p>
 ${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}<p class="kick">Leading bills for tomorrow</p>${floorList}
 ${x.filed ? `<p class="ok">${t.demo ? 'Practice only, not posted' : 'Filed'}: ${esc(x.filed)}</p>` : ''}
