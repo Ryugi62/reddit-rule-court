@@ -16,7 +16,7 @@ A 2025 study of about 80,000 Reddit reactions to Wordle (arXiv 2506.05415) found
 ### What it does
 The first screen shows the day number, the laws in force with the newest on top, one sample exhibit already stamped by the newest law, and a single button: Take the bench.
 
-Each day you rule on 12 exhibits in 60 seconds, Ban or Allow, under up to five laws the community wrote. Each exhibit is a manila evidence tag with a colored, numbered shape, and your verdict lands on it as a red BANNED or green ALLOWED stamp. If two laws clash, the newer one wins. If no law covers an exhibit, allow it.
+Each day you rule on 12 exhibits in 60 seconds, Ban or Allow, under up to five laws the community wrote. Each exhibit is a manila evidence tag with a colored, numbered shape, and your verdict lands on it as a red BANNED or green ALLOWED stamp. If two laws clash, the newer one wins: it sits higher on the list. If no law covers an exhibit, allow it.
 
 Your comment is a bill, such as `Ban even red circles`. At the daily turn the most upvoted bill becomes law for 5 days, then it expires. Everyone gets the same docket on the same day.
 
@@ -33,7 +33,7 @@ Inline posts are at most 512 px tall, so every screen had to fit without scrolli
 Deleted comments had to stop counting. The CommentDelete and PostDelete triggers remove a deleted bill's text from the store, the app never reads comment author names, and streak keys expire 3 days after your last play.
 
 ### Accomplishments that we're proud of
-The game is covered by 118 automated tests, from the rules engine to the 512 px screens, and some of them check that the numbers in the README and in this text match the code.
+The game is covered by 121 automated tests, from the rules engine to the 512 px screens, and some of them check that the numbers in the README and in this text match the code.
 
 ### What we learned
 Letting a comment shape tomorrow is not new on Reddit: Daily Dungeon, Hustlers and Crown N Chaos already do it. What was left was letting players write the law themselves, stacking up to five, letting the newer one win, and making every player apply them by hand. We also learned that quiet days are the normal case: one earlier winner's subreddit had no comments on 99 of its latest 100 posts, which is why house laws exist.

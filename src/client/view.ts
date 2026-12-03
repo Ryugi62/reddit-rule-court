@@ -62,18 +62,23 @@ const sheet = (g: Game): string => `<div class="sheet">${g.exhibits.map((e, i) =
   return `<div class="cell ${h ? (h.ok ? 'hit' : 'miss') : 'none'}" aria-label="${name(e)}: ${h ? (h.ok ? 'right' : 'wrong') : 'not ruled'}">${h ? figure(e, false) + (h.ok ? '\u2713' : '\u2717') : ''}</div>`;
 }).join('')}</div>`;
 
+const floorOf = (t: Today): string => `<ol>${t.floor.map((f) => `<li><span>${esc(f.text)}</span><small>${f.score} points</small></li>`).join('')}</ol>`;
+const tally = (t: Today): string => (t.adopted || t.retired ? ` ${t.adopted} ${t.adopted === 1 ? 'law' : 'laws'} passed, ${t.retired} retired.` : '');
+
 export interface Draft { verdict: Bill['verdict']; parity?: Bill['parity']; color?: Bill['color']; shape?: Bill['shape'] }
 export interface Extra { draft: Draft; filed: string; error: string; building: boolean; streak: number; courtAccuracy: number; plays: number }
 
 export function draftText(d: Draft): string | null { return d.parity || d.color || d.shape ? billText(d as Bill) : null; }
 
 export function render(t: Today, g: Game, x: Extra): string {
-  if (!t.open) return `<h1>Court adjourned</h1><p>This docket is closed. Open today's post to rule on Day ${t.day}.</p>${lawList(t)}`;
+  if (!t.open) return `<h1>Court adjourned</h1><p>This docket is closed. Open today's post to rule on Day ${t.day}.</p>
+<p class="kick">Laws in force</p>${lawList(t)}${t.floor.length ? `<p class="kick">Leading bills</p>${floorOf(t)}` : ''}${tally(t) ? `<p>${tally(t)}</p>` : ''}`;
   if (g.phase === 'ready') {
     const e = sample(t.laws.map((l) => l.text));
     return `<p class="kick">Day ${t.day}${t.demo ? ' · Practice court, sample laws' : ''}</p><h1>Rule Court</h1>
-<p>Rule on 12 exhibits in 60 seconds. If two laws clash, the higher one wins.</p>${lawList(t, t.laws[0].text)}
-${e ? exhibit(e, stampOf(judge([t.laws[0].text], e).verdict)) : ''}
+<p>Rule on 12 exhibits in 60 seconds. If two laws clash, the newer one wins: it sits higher on the list.</p>${lawList(t, t.laws[0].text)}
+${e ? `<p class="kick">Sample exhibit</p>${exhibit(e, stampOf(judge([t.laws[0].text], e).verdict))}` : ''}
+<p class="note">After your ruling, write tomorrow's law, like "Ban even red circles".</p>
 <div class="bar"><button class="go" id="start">Take the bench</button></div>`;
   }
   if (g.phase === 'play') {
@@ -93,10 +98,10 @@ ${row('verdict', ['ban', 'allow'], x.draft.verdict)}${row('parity', PARITIES, x.
 ${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}${x.error ? '' : '<p>Posted by the Rule Court app as a comment on today\'s post. The top bill is law tomorrow.</p>'}
 <div class="bar"><button class="go" id="file" ${txt ? '' : 'disabled'}>File this bill</button></div>`;
   }
-  const floorList = t.floor.length ? `<ol>${t.floor.map((f) => `<li><span>${esc(f.text)}</span><small>${f.score} points</small></li>`).join('')}</ol>` : '<p>No bills yet. Yours would lead.</p>';
+  const floorList = t.floor.length ? floorOf(t) : '<p>No bills yet. Yours would lead.</p>';
   const expiring = t.laws.filter((l) => !l.house && l.daysLeft === 1).map((l) => `"${esc(l.text)}"`).join(', ');
   return `<p class="kick">Day ${t.day} ruling${x.streak ? ` · ${x.streak}-day streak` : ''}</p><p class="big">${g.correct} of ${g.exhibits.length}</p>${sheet(g)}
-<p>${(g.elapsedMs / 1000).toFixed(1)} seconds.${x.plays ? ` ${x.plays} ${x.plays === 1 ? 'judge today averages' : 'judges today average'} ${x.courtAccuracy}%.` : ''} ${t.adopted} ${t.adopted === 1 ? 'law' : 'laws'} passed, ${t.retired} retired.${expiring ? ` Expires tonight: ${expiring}.` : ''}</p>
+<p>${(g.elapsedMs / 1000).toFixed(1)} seconds.${x.plays ? ` ${x.plays} ${x.plays === 1 ? 'judge today averages' : 'judges today average'} ${x.courtAccuracy}%.` : ''}${tally(t)}${expiring ? ` Expires tonight: ${expiring}.` : ''}</p>
 ${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}<p class="kick">Leading bills for tomorrow</p>${floorList}
 ${x.filed ? `<p class="ok">${t.demo ? 'Practice only, not posted' : 'Filed'}: ${esc(x.filed)}</p>` : ''}
 <div class="bar"><button class="go" id="build">${x.filed ? 'Write another bill' : 'Write a bill'}</button></div>`;
