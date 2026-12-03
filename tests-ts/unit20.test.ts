@@ -47,7 +47,7 @@ test('unit20 폼: 첫 화면·종료 화면 문장이 실제 화면의 버튼 �
   const building = render(today, { phase: 'done' } as never, { ...extra, building: true } as never);
   assert.match(building, /File this bill/);
   assert.ok(story.includes("File this bill posts it as a comment on today's post"));
-  assert.ok(story.includes('one button: Write a bill'));
+  assert.ok(story.includes('two buttons: Post my grid and Write a bill'));
   assert.ok(story.includes('BANNED') && story.includes('ALLOWED'));
 });
 
