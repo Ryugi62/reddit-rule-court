@@ -10,6 +10,8 @@ Yesterday's top comment becomes today's law. Rule on 12 exhibits in 60 seconds u
 
 ## About the project
 
+Try it now, no sign-in: https://ryugi62.github.io/reddit-rule-court/play/ (practice court: same build, sample laws, nothing is posted). Today's court runs in the test subreddit r/rule_court_dev.
+
 ### Inspiration
 A 2025 study of about 80,000 Reddit reactions to Wordle (arXiv 2506.05415) found only a weak signal for which puzzles get people talking. Talking about a puzzle is not the same as changing it. We wanted the comment to be the input to tomorrow's game, not a reaction to today's.
 
@@ -35,7 +37,7 @@ Inline posts are at most 512 px tall, so every screen had to fit without scrolli
 Deleted comments had to stop counting. The CommentDelete and PostDelete triggers remove a deleted bill's text from the store, the app never reads comment author names, and streak keys expire 3 days after your last play.
 
 ### Accomplishments that we're proud of
-The game is covered by 151 automated tests, from the rules engine to the 512 px screens, and some of them check that the numbers in the README and in this text match the code.
+The game is covered by 154 automated tests, from the rules engine to the 512 px screens, and some of them check that the numbers in the README and in this text match the code.
 
 ### What we learned
 Letting a comment shape tomorrow is not new on Reddit: Daily Dungeon, Hustlers and Crown N Chaos already do it. What was left was letting players write the law themselves, stacking up to five, letting the newer one win, and making every player apply them by hand. We also learned that quiet days are the normal case: one earlier winner's subreddit had no comments on 99 of its latest 100 posts, which is why house laws exist.
