@@ -4,7 +4,7 @@ Yesterday's top comment becomes today's law, and the game enforces it.
 
 App: https://developers.reddit.com/apps/rule-court · Play today's court: https://www.reddit.com/r/rule_court_dev/ (private test subreddit with dr-admin-approve installed, so Reddit admins can join; the newest post is today's court)
 
-Try it now, no sign-in: https://ryugi62.github.io/reddit-rule-court/play/ (practice court: same build, sample laws, nothing is posted)
+Try it now, no sign-in: https://ryugi62.github.io/reddit-rule-court/play/index.html (practice court: same build, sample laws, nothing is posted)
 
 <img src="docs/entry/inline512-start.png" width="240" alt="First screen: the day, five laws in force with the newest on top, a sample exhibit stamped BANNED, and the Take the bench button">
 

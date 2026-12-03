@@ -10,7 +10,7 @@ Yesterday's top comment becomes today's law. Rule on 12 exhibits in 60 seconds u
 
 ## About the project
 
-Try it now, no sign-in: https://ryugi62.github.io/reddit-rule-court/play/ (practice court: same build, sample laws, nothing is posted). Today's court runs in the test subreddit r/rule_court_dev.
+Try it now, no sign-in: https://ryugi62.github.io/reddit-rule-court/play/index.html (practice court: same build, sample laws, nothing is posted). Today's court runs in the test subreddit r/rule_court_dev.
 
 ### Inspiration
 A 2025 study of about 80,000 Reddit reactions to Wordle (arXiv 2506.05415) found only a weak signal for which puzzles get people talking. Talking about a puzzle is not the same as changing it. We wanted the comment to be the input to tomorrow's game, not a reaction to today's.

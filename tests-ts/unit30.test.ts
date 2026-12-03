@@ -11,7 +11,7 @@ import { docket, judge } from '../src/domain/law.ts';
 import { practice } from '../src/client/demo.ts';
 
 // 조건표 6·31: 심사자가 로그인 없이 여는 연습 법정(docs/play = GitHub Pages)은 지금 빌드와 같고, 입력 → 판정이 돈다.
-const PAGES = 'https://ryugi62.github.io/reddit-rule-court/play/';
+const PAGES = 'https://ryugi62.github.io/reddit-rule-court/play/index.html';
 
 test('unit30 docs/play는 지금 클라이언트 빌드와 바이트가 같다', async () => {
   const out = mkdtempSync(join(tmpdir(), 'rc-play-'));
