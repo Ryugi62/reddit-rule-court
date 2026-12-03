@@ -82,4 +82,4 @@ When a comment or post is deleted on Reddit, the app's CommentDelete and PostDel
 Report a bad bill with Reddit's Report button on the comment; a comment moderators remove can no longer become law. To report a problem with the app, message the subreddit's moderators.
 
 ## Known limits
-Installed and running in the test subreddit r/rule_court_dev (v0.0.10, Dec 3); the first community-written law takes effect at the Day 3 turn. Opened without its server, the client shows a practice court with sample laws and says so. Until Reddit approves the app, a filed bill is posted from the app account, not yours.
+Installed and running in the test subreddit r/rule_court_dev (v0.0.14, Dec 3); the first community-written law takes effect at the Day 3 turn. Opened without its server, the client shows a practice court with sample laws and says so. Until Reddit approves the app, a filed bill is posted from the app account, not yours.
