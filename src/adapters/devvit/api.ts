@@ -21,7 +21,7 @@ export async function today(d: Deps, postId: string): Promise<Today> {
 }
 
 /** POST /api/finish — 같은 사용자의 같은 날은 1번만 센다. */
-export async function finish(d: Deps, postId: string, userId: string, correct: unknown): Promise<{ streak: number; plays: number; courtAccuracy: number }> {
+export async function finish(d: Deps, postId: string, userId: string, correct: unknown): Promise<{ streak: number; plays: number; courtAccuracy: number; replay: boolean }> {
   const { s, open } = await load(d, postId);
   if (!open) throw new Error('court adjourned');
   if (!Number.isInteger(correct) || (correct as number) < 0 || (correct as number) > DOCKET_SIZE) throw new Error('bad score');
@@ -37,7 +37,7 @@ export async function finish(d: Deps, postId: string, userId: string, correct: u
   }
   const plays = Number(await d.redis.get(keyPlays(s.day)) ?? 0);
   const total = Number(await d.redis.get(keyCorrect(s.day)) ?? 0);
-  return { streak, plays, courtAccuracy: plays ? Math.round((100 * total) / (plays * DOCKET_SIZE)) : 0 };
+  return { streak, plays, courtAccuracy: plays ? Math.round((100 * total) / (plays * DOCKET_SIZE)) : 0, replay: prev.day === s.day };
 }
 
 /** POST /api/bill — 사용자가 File을 눌렀을 때만, 그 사용자 이름의 댓글 1개. */

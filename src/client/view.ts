@@ -70,7 +70,7 @@ export const withFiled = (t: Today, text: string): Today => (t.floor.some((f) =>
   : { ...t, floor: [...t.floor, { text, score: 1 }].sort((a, b) => b.score - a.score).slice(0, 3) });
 
 export interface Draft { verdict: Bill['verdict']; parity?: Bill['parity']; color?: Bill['color']; shape?: Bill['shape'] }
-export interface Extra { draft: Draft; filed: string; error: string; building: boolean; streak: number; courtAccuracy: number; plays: number }
+export interface Extra { draft: Draft; filed: string; error: string; building: boolean; streak: number; courtAccuracy: number; plays: number; replay?: boolean }
 
 export function draftText(d: Draft): string | null { return d.parity || d.color || d.shape ? billText(d as Bill) : null; }
 
@@ -105,7 +105,7 @@ ${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}${x.error ? '' : '<p>Poste
   const floorList = t.floor.length ? floorOf(t) : '<p>No bills yet. Yours would lead.</p>';
   const expiring = t.laws.filter((l) => !l.house && l.daysLeft === 1).map((l) => `"${esc(l.text)}"`).join(', ');
   return `<p class="kick">Day ${t.day} ruling${x.streak ? ` · ${x.streak}-day streak` : ''}</p><p class="big">${g.correct} of ${g.exhibits.length}</p>${sheet(g)}
-<p>${(g.elapsedMs / 1000).toFixed(1)} seconds.${x.plays ? ` ${x.plays} ${x.plays === 1 ? 'judge today averages' : 'judges today average'} ${x.courtAccuracy}%.` : ''}${tally(t)}${expiring ? ` Expires tonight: ${expiring}.` : ''}</p>
+<p>${(g.elapsedMs / 1000).toFixed(1)} seconds.${x.replay ? ' Replay, not counted: only your first ruling today counts.' : ''}${x.plays ? ` ${x.plays} ${x.plays === 1 ? 'judge today averages' : 'judges today average'} ${x.courtAccuracy}%.` : ''}${tally(t)}${expiring ? ` Expires tonight: ${expiring}.` : ''}</p>
 ${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}<p class="kick">Leading bills for tomorrow</p>${floorList}
 ${x.filed ? `<p class="ok">${t.demo ? 'Practice only, not posted' : 'Filed'}: ${esc(x.filed)}</p>` : ''}
 <div class="bar"><button class="go" id="build">${x.filed ? 'Write another bill' : 'Write a bill'}</button></div>`;

@@ -47,3 +47,11 @@ test('unit21 법안 제출 직후: 상위 법안 목록에 내 법안이 1점으
   assert.match(html, /1 point</);
   assert.doesNotMatch(html, /1 points/);
 });
+
+test('unit21 재도전: 첫 판만 집계됨을 밝혀 「12 of 12」와 평균이 어긋나 보이지 않는다', () => {
+  const g = { ...done, correct: 12, exhibits: Array(12).fill(null) };
+  const html = render(base as never, { ...g, exhibits: [] } as never, { ...extra, plays: 1, courtAccuracy: 50, replay: true } as never);
+  assert.match(html, /Replay, not counted/);
+  const first = render(base as never, done as never, { ...extra, plays: 1, courtAccuracy: 50, replay: false } as never);
+  assert.doesNotMatch(first, /Replay/);
+});

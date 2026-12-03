@@ -30,8 +30,8 @@ test('하루 회차: 최고 득표 잡담을 건너뛰고 다음 법안이 법�
 test('finish: 같은 날 두 번은 1번만, 다음 날 이어지면 연속 2, 거르면 1', async () => {
   const { deps } = mk();
   const d1 = await handleDailyTurn(deps);
-  assert.deepEqual(await finish(deps, d1.postId, 'u', 6), { streak: 1, plays: 1, courtAccuracy: 50 });
-  assert.deepEqual(await finish(deps, d1.postId, 'u', 12), { streak: 1, plays: 1, courtAccuracy: 50 });
+  assert.deepEqual(await finish(deps, d1.postId, 'u', 6), { streak: 1, plays: 1, courtAccuracy: 50, replay: false });
+  assert.deepEqual(await finish(deps, d1.postId, 'u', 12), { streak: 1, plays: 1, courtAccuracy: 50, replay: true });
   const d2 = await handleDailyTurn(deps);
   assert.equal((await finish(deps, d2.postId, 'u', 12)).streak, 2);
   await handleDailyTurn(deps); const d4 = await handleDailyTurn(deps);
