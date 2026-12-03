@@ -1,6 +1,6 @@
 import type { Today } from '../application/bills.ts';
 import type { Game } from '../application/play.ts';
-import { billText, COLORS, judge, PARITIES, SHAPES, type Bill, type Exhibit } from '../domain/law.ts';
+import { billText, COLORS, judge, matches, PARITIES, parseBill, SHAPES, type Bill, type Exhibit } from '../domain/law.ts';
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const INK: Record<string, string> = { red: '#c8321f', blue: '#1f5fae', green: '#2c7a3f', yellow: '#e0a800' };
@@ -53,6 +53,12 @@ const figure = (e: Exhibit, number: boolean): string => `<svg viewBox="0 0 120 1
   + (number ? `<text x="60" y="${e.shape === 'triangle' ? 92 : 72}" stroke="none" fill="${e.color === 'yellow' ? '#1d1a14' : '#fff'}">${e.number}</text>` : '') + '</svg>';
 
 export const exhibit = (e: Exhibit, stamp = ''): string => `<div class="desk"><div class="tag">${figure(e, true)}<p>${name(e)}</p></div>${stamp}</div>`;
+/** 가른 법보다 오래된 법 중 같은 증거물에 맞고 판결이 반대인 첫 법 → 「 beats older "…"」(새 법 우선이 보이게). */
+const beats = (t: Today, law: string, e: Exhibit): string => {
+  const texts = t.laws.map((l) => l.text), b = parseBill(law);
+  const old = b && texts.slice(texts.indexOf(law) + 1).find((x) => { const o = parseBill(x); return !!o && o.verdict !== b.verdict && matches(o, e); });
+  return old ? ` beats older "${esc(old)}"` : '';
+};
 const stampOf = (v: Bill['verdict']): string => `<span class="stamp ${v === 'ban' ? 'b' : 'a'}">${v === 'ban' ? 'BANNED' : 'ALLOWED'}</span>`;
 
 /** 맨 위 법이 실제로 가르는 증거물 1개(첫 화면 예시). */
@@ -107,11 +113,11 @@ ${e ? `<p class="note sample"><span class="mini">${figure(e, true)}</span><span>
   }
   if (g.phase === 'play') {
     const prev = g.history.at(-1);
-    const n = !prev || g.last === null ? '' : g.last === 'right' ? `<span class="ok">Upheld.</span> ${prev.law ? `"${esc(prev.law)}"` : 'No law covers it.'}`
+    const n = !prev || g.last === null ? '' : g.last === 'right' ? `<span class="ok">Upheld.</span> ${name(prev.exhibit)}: ${prev.law ? `"${esc(prev.law)}"${beats(t, prev.law, prev.exhibit)}` : 'no law covers it.'}`
       : `<span class="bad">Overturned.</span> ${g.last.law ? `"${esc(g.last.law)}": ${g.last.right} the ${name(g.last.exhibit)}.` : `No law covers the ${name(g.last.exhibit)}: allow.`}`;
     return `<p class="kick">Exhibit ${g.index + 1} of ${g.exhibits.length} · <span id="clock"></span></p><div class="timer"><i id="fuse"></i></div>${pips(g)}${lawList(t, prev?.law ?? null, 'house')}
 ${exhibit(g.exhibits[g.index])}
-<p class="note" aria-live="polite">${prev ? stampOf(prev.verdict) : ''}<span>${n}</span></p><div class="bar"><button class="ban" data-v="ban">Ban</button><button class="allow" data-v="allow">Allow</button></div>`;
+<p class="note" aria-live="polite">${prev ? `<span class="mini">${figure(prev.exhibit, true)}</span>${stampOf(prev.verdict)}` : ''}<span>${n}</span></p><div class="bar"><button class="ban" data-v="ban">Ban</button><button class="allow" data-v="allow">Allow</button></div>`;
   }
   if (x.building) {
     const row = (k: string, vals: readonly string[], cur?: string): string =>
