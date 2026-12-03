@@ -27,7 +27,7 @@ with sync_playwright() as p:
             bad += bool(f); print(w, h, tag, 'FAIL' if f else 'ok', r)
             if (w, h) == (390, 512): g.screenshot(path=os.path.join(out, f'inline512-{tag}.png'))
             elif h == 512 and w in (343, 320) and tag in ('start', 'play', 'result', 'bill'): g.screenshot(path=os.path.join(out, f'inline{w}x512-{tag}.png'))
-        m('start'); g.click('#start'); g.click('[data-v=ban]'); g.click('[data-v=ban]'); m('play')
+        m('start'); g.click('#start'); m('first'); g.click('[data-v=ban]'); g.click('[data-v=ban]'); m('play')
         worst = 0
         for i in range(10): g.click('[data-v=ban]' if i % 2 else '[data-v=allow]')
         m('result'); g.click('#build'); g.click('[data-val=blue]'); g.click('[data-val=star]'); g.click('[data-val=even]'); m('bill')

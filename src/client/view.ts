@@ -100,6 +100,9 @@ export interface Extra { draft: Draft; filed: string; error: string; building: b
 
 export function draftText(d: Draft): string | null { return d.parity || d.color || d.shape ? billText(d as Bill) : null; }
 
+/** 첫 증거물 화면에서만 보이는 규칙 한 줄(첫 화면 대신 손으로 배운다, 단위 31). */
+const hint = (t: Today): string => `Ban or Allow it. The newer law wins: it sits higher. If no law covers it, allow.${t.laws.some((l) => /\b(even|odd)\b/i.test(l.text)) ? ' Even/odd means its number.' : ''}`;
+
 export function render(t: Today, g: Game, x: Extra): string {
   if (!t.open) return `<p class="kick">Day ${t.postDay ?? t.day} docket</p><h1>Court adjourned</h1><p>This docket is closed. Open today's post to rule on Day ${t.day}.</p>
 <p class="kick">Laws that day</p>${lawList(t, null, false)}${t.floor.length ? `<p class="kick">Leading bills, by upvotes</p>${floorOf(t)}` : ''}${tally(t) ? `<p>${tally(t)}</p>` : ''}${t.todayPostId ? `<div class="bar"><button class="go" id="today">Go to today's court</button></div>` : ''}`;
@@ -117,7 +120,7 @@ ${e ? `<p class="note sample"><span class="mini">${figure(e, true)}</span><span>
       : `<span class="bad">Overturned.</span> ${g.last.law ? `"${esc(g.last.law)}": ${g.last.right} the ${name(g.last.exhibit)}.` : `No law covers the ${name(g.last.exhibit)}: allow.`}`;
     return `<p class="kick">Exhibit ${g.index + 1} of ${g.exhibits.length} · <span id="clock"></span></p><div class="timer"><i id="fuse"></i></div>${pips(g)}${lawList(t, prev?.law ?? null, 'house')}
 ${exhibit(g.exhibits[g.index])}
-<p class="note" aria-live="polite">${prev ? `<span class="mini">${figure(prev.exhibit, true)}</span>${stampOf(prev.verdict)}` : ''}<span>${n}</span></p><div class="bar"><button class="ban" data-v="ban">Ban</button><button class="allow" data-v="allow">Allow</button></div>`;
+<p class="note" aria-live="polite">${prev ? `<span class="mini">${figure(prev.exhibit, true)}</span>${stampOf(prev.verdict)}` : ''}<span>${prev ? n : hint(t)}</span></p><div class="bar"><button class="ban" data-v="ban">Ban</button><button class="allow" data-v="allow">Allow</button></div>`;
   }
   if (x.building) {
     const row = (k: string, vals: readonly string[], cur?: string): string =>

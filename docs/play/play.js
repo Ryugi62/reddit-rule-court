@@ -1032,6 +1032,7 @@
   function draftText(d) {
     return d.parity || d.color || d.shape ? billText(d) : null;
   }
+  var hint = (t2) => `Ban or Allow it. The newer law wins: it sits higher. If no law covers it, allow.${t2.laws.some((l) => /\b(even|odd)\b/i.test(l.text)) ? " Even/odd means its number." : ""}`;
   function render(t2, g2, x2) {
     if (!t2.open) return `<p class="kick">Day ${t2.postDay ?? t2.day} docket</p><h1>Court adjourned</h1><p>This docket is closed. Open today's post to rule on Day ${t2.day}.</p>
 <p class="kick">Laws that day</p>${lawList(t2, null, false)}${t2.floor.length ? `<p class="kick">Leading bills, by upvotes</p>${floorOf(t2)}` : ""}${tally(t2) ? `<p>${tally(t2)}</p>` : ""}${t2.todayPostId ? `<div class="bar"><button class="go" id="today">Go to today's court</button></div>` : ""}`;
@@ -1048,7 +1049,7 @@ ${e ? `<p class="note sample"><span class="mini">${figure(e, true)}</span><span>
       const n = !prev || g2.last === null ? "" : g2.last === "right" ? `<span class="ok">Upheld.</span> ${name(prev.exhibit)}: ${prev.law ? `"${esc(prev.law)}"${beats(t2, prev.law, prev.exhibit)}` : "no law covers it."}` : `<span class="bad">Overturned.</span> ${g2.last.law ? `"${esc(g2.last.law)}": ${g2.last.right} the ${name(g2.last.exhibit)}.` : `No law covers the ${name(g2.last.exhibit)}: allow.`}`;
       return `<p class="kick">Exhibit ${g2.index + 1} of ${g2.exhibits.length} · <span id="clock"></span></p><div class="timer"><i id="fuse"></i></div>${pips(g2)}${lawList(t2, prev?.law ?? null, "house")}
 ${exhibit(g2.exhibits[g2.index])}
-<p class="note" aria-live="polite">${prev ? `<span class="mini">${figure(prev.exhibit, true)}</span>${stampOf(prev.verdict)}` : ""}<span>${n}</span></p><div class="bar"><button class="ban" data-v="ban">Ban</button><button class="allow" data-v="allow">Allow</button></div>`;
+<p class="note" aria-live="polite">${prev ? `<span class="mini">${figure(prev.exhibit, true)}</span>${stampOf(prev.verdict)}` : ""}<span>${prev ? n : hint(t2)}</span></p><div class="bar"><button class="ban" data-v="ban">Ban</button><button class="allow" data-v="allow">Allow</button></div>`;
     }
     if (x2.building) {
       const row = (k, vals, cur) => `<div class="picks">${vals.map((v) => `<button data-k="${k}" data-val="${v}" aria-pressed="${cur === v}">${v}</button>`).join("")}</div>`;
