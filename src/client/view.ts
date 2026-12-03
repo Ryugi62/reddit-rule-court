@@ -65,6 +65,10 @@ const sheet = (g: Game): string => `<div class="sheet">${g.exhibits.map((e, i) =
 const floorOf = (t: Today): string => `<ol>${t.floor.map((f) => `<li><span>${esc(f.text)}</span><small>${f.score} points</small></li>`).join('')}</ol>`;
 const tally = (t: Today): string => (t.adopted || t.retired ? ` ${t.adopted} ${t.adopted === 1 ? 'law' : 'laws'} passed, ${t.retired} retired.` : '');
 
+/** 방금 낸 법안을 새로고침 없이 상위 법안 목록에 반영한다(새 댓글은 1점, 상위 3개만). */
+export const withFiled = (t: Today, text: string): Today => (t.floor.some((f) => f.text === text) ? t
+  : { ...t, floor: [...t.floor, { text, score: 1 }].sort((a, b) => b.score - a.score).slice(0, 3) });
+
 export interface Draft { verdict: Bill['verdict']; parity?: Bill['parity']; color?: Bill['color']; shape?: Bill['shape'] }
 export interface Extra { draft: Draft; filed: string; error: string; building: boolean; streak: number; courtAccuracy: number; plays: number }
 

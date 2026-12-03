@@ -2,7 +2,7 @@ import type { Today } from '../application/bills.ts';
 import { LIMIT_MS, newGame, rule, start, tick, type Game } from '../application/play.ts';
 import type { Verdict } from '../domain/law.ts';
 import { practice } from './demo.ts';
-import { draftText, render, type Extra } from './view.ts';
+import { draftText, render, withFiled, type Extra } from './view.ts';
 
 const root = document.getElementById('app')!;
 let t: Today = practice();
@@ -47,7 +47,10 @@ function paint(): void {
     const text = draftText(x.draft);
     if (!text) return;
     (el as HTMLButtonElement).disabled = true;
-    try { x.filed = t.demo ? text : (await post<{ text: string }>('/api/bill', { text })).text; x.building = false; x.error = ''; }
+    try {
+      x.filed = t.demo ? text : (await post<{ text: string }>('/api/bill', { text })).text; x.building = false; x.error = '';
+      if (!t.demo) t = withFiled(t, x.filed);
+    }
     catch (e) { x.error = (e as Error).message; }
     paint();
   });

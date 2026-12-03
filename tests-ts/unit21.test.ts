@@ -34,3 +34,14 @@ test('unit21 닫힌 포스트: 그날 법·상위 법안·오늘 포스트 안�
   assert.match(closed, /5 points/);
   assert.match(closed, /Open today's post/);
 });
+
+test('unit21 법안 제출 직후: 상위 법안 목록에 내 법안이 1점으로 바로 보인다', async () => {
+  const { withFiled } = await import('../src/client/view.ts');
+  const t = withFiled(base as never, 'Ban even stars');
+  assert.deepEqual(t.floor, [{ text: 'Ban even stars', score: 1 }]);
+  const full = { ...base, floor: [{ text: 'Ban blue', score: 9 }, { text: 'Ban odd', score: 4 }, { text: 'Allow green', score: 2 }] };
+  assert.equal(withFiled(full as never, 'Ban blue').floor.length, 3);
+  assert.equal(withFiled(full as never, 'Ban even stars').floor.at(-1)!.text, 'Allow green');
+  const html = render(t, done as never, { ...extra, filed: 'Ban even stars' } as never);
+  assert.doesNotMatch(html, /No bills yet/);
+});
