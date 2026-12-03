@@ -96,7 +96,7 @@ ${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}${x.error ? '' : '<p>Poste
   const floorList = t.floor.length ? `<ol>${t.floor.map((f) => `<li><span>${esc(f.text)}</span><small>${f.score} points</small></li>`).join('')}</ol>` : '<p>No bills yet. Yours would lead.</p>';
   const expiring = t.laws.filter((l) => !l.house && l.daysLeft === 1).map((l) => `"${esc(l.text)}"`).join(', ');
   return `<p class="kick">Day ${t.day} ruling${x.streak ? ` · ${x.streak}-day streak` : ''}</p><p class="big">${g.correct} of ${g.exhibits.length}</p>${sheet(g)}
-<p>${(g.elapsedMs / 1000).toFixed(1)} seconds.${x.plays ? ` ${x.plays} judges today average ${x.courtAccuracy}%.` : ''} ${t.adopted} laws passed, ${t.retired} retired.${expiring ? ` Expires tonight: ${expiring}.` : ''}</p>
+<p>${(g.elapsedMs / 1000).toFixed(1)} seconds.${x.plays ? ` ${x.plays} ${x.plays === 1 ? 'judge today averages' : 'judges today average'} ${x.courtAccuracy}%.` : ''} ${t.adopted} ${t.adopted === 1 ? 'law' : 'laws'} passed, ${t.retired} retired.${expiring ? ` Expires tonight: ${expiring}.` : ''}</p>
 ${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}<p class="kick">Leading bills for tomorrow</p>${floorList}
 ${x.filed ? `<p class="ok">${t.demo ? 'Practice only, not posted' : 'Filed'}: ${esc(x.filed)}</p>` : ''}
 <div class="bar"><button class="go" id="build">${x.filed ? 'Write another bill' : 'Write a bill'}</button></div>`;

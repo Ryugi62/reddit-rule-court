@@ -69,3 +69,12 @@ test('지난 날 글은 닫힌 법정, 시작 버튼 없음', async () => {
   const d = await boot(async () => ({ ok: true, status: 200, json: async () => ({ ...practice(), open: false }) }));
   assert.match(d.getElementById('app').textContent, /Court adjourned/); assert.equal(d.querySelector('#start'), null);
 });
+
+test('단수: 1명이면 "1 judge today", "laws"도 1이면 단수 (12/03 데모 포스트 실측 「1 judges」)', async () => {
+  const live = { ...practice(), demo: undefined, day: 2, laws: [{ text: 'Ban stars', author: 'u', daysLeft: 2 }] };
+  const d = await boot(async (u: string) => ({ ok: true, status: 200, json: async () => (u === '/api/today' ? live : { streak: 1, plays: 1, courtAccuracy: 50 }) }));
+  play(d, 2, ['Ban stars']); await tickOnce();
+  const t = d.getElementById('app').textContent;
+  assert.match(t, /1 judge today averages 50%/);
+  assert.doesNotMatch(t, /1 judges/);
+});

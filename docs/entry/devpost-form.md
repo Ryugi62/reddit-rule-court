@@ -33,13 +33,13 @@ Inline posts are at most 512 px tall, so every screen had to fit without scrolli
 Deleted comments had to stop counting. The CommentDelete and PostDelete triggers remove a deleted bill's text from the store, the app never reads comment author names, and streak keys expire 3 days after your last play.
 
 ### Accomplishments that we're proud of
-The game is covered by 117 automated tests, from the rules engine to the 512 px screens, and some of them check that the numbers in the README and in this text match the code.
+The game is covered by 118 automated tests, from the rules engine to the 512 px screens, and some of them check that the numbers in the README and in this text match the code.
 
 ### What we learned
 Letting a comment shape tomorrow is not new on Reddit: Daily Dungeon, Hustlers and Crown N Chaos already do it. What was left was letting players write the law themselves, stacking up to five, letting the newer one win, and making every player apply them by hand. We also learned that quiet days are the normal case: one earlier winner's subreddit had no comments on 99 of its latest 100 posts, which is why house laws exist.
 
 ### What's next
-Run the court on a small public subreddit, watch which bills people write, and tune the bill grammar to the bills they actually try.
+Open the court to more players than the test subreddit (r/rule_court_dev, live since Dec 3 with the admin-approve app installed), watch which bills people write, and tune the bill grammar to the bills they actually try.
 
 ## Built with
 devvit, typescript, redis, hono, node.js
@@ -49,5 +49,5 @@ Uploaded in this order, each captured from the practice court at 390 × 512 px: 
 
 ## Fields filled at submission
 - App listing: the app's page on developers.reddit.com, uploaded and left private (not published)
-- Demo post: a public post running the game in a subreddit with fewer than 200 members
+- Demo post: r/rule_court_dev (private, fewer than 200 members, dr-admin-approve installed so Reddit admins can join), today's daily post opened by the app's scheduler
 - Video (optional): a public YouTube link, 59 seconds or less
