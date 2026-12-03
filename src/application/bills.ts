@@ -27,4 +27,6 @@ export function floor(s: State, cs: Comment[]): Array<{ text: string; score: num
 export interface Today {
   day: number; open: boolean; laws: ReturnType<typeof lawsInForce>; floor: ReturnType<typeof floor>;
   adopted: number; retired: number; plays: number; demo?: boolean;
+  /** 이 포스트의 일차(닫힌 포스트면 day보다 작다). */ postDay?: number;
+  /** 닫힌 포스트에서 오늘 포스트로 가는 id. */ todayPostId?: string;
 }

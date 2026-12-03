@@ -28,7 +28,7 @@ test('unit21 종료 카드: 통과·폐지가 0이면 그 문장을 쓰지 않�
 test('unit21 닫힌 포스트: 그날 법·상위 법안·오늘 포스트 안내가 남는다', () => {
   const closed = render({ ...base, open: false, adopted: 1, floor: [{ text: 'Ban even stars', score: 5 }] } as never, done as never, extra as never);
   assert.match(closed, /Court adjourned/);
-  assert.match(closed, /Laws in force/);
+  assert.match(closed, /Laws that day/);
   assert.match(closed, /Ban red/);
   assert.match(closed, /Ban even stars/);
   assert.match(closed, /5 points/);

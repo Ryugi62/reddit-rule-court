@@ -29,7 +29,7 @@ button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #
 .tag p{font:600 14px/20px ui-monospace,Menlo,Consolas,monospace}svg text{font:800 34px system-ui,Arial,sans-serif;text-anchor:middle}
 .stamp{position:absolute;right:0;top:50%;padding:4px 8px;border:3px solid;border-radius:4px;font:800 18px/24px ui-monospace,Menlo,Consolas,monospace;background:#fbf3df;transform:translateY(-50%) rotate(-8deg);animation:thump .18s ease-out}
 .stamp.b{background:#fbf3df;color:#a3180c}.stamp.a{background:#fbf3df;color:#1c5a30}
-.note{min-height:48px;display:flex;align-items:center;gap:12px}.note .stamp{position:static;flex:none;transform:rotate(-4deg);animation-name:thumpin}.desk .stamp{right:calc(50% - 148px)}.bad{color:#ffb4a6;font-weight:700}.ok{color:#a8e6b4;font-weight:700}
+.note{min-height:48px;display:flex;align-items:center;gap:12px}.note .stamp{position:static;flex:none;transform:rotate(-4deg);animation-name:thumpin}.desk .stamp{right:calc(50% - 148px)}.sample{min-height:48px}.mini svg{width:44px;height:44px;background:#fff;border-radius:4px;padding:2px;display:block}.sample .stamp{font-size:14px;line-height:20px}.bad{color:#ffb4a6;font-weight:700}.ok{color:#a8e6b4;font-weight:700}
 .sheet{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.cell{height:40px;border-radius:4px;background:#fbf3df;display:flex;align-items:center;justify-content:center;gap:4px;color:#1d1a14;font:800 16px system-ui,sans-serif}
 .cell svg{width:20px;height:20px}.cell.miss{background:#f3b8ab}.cell.none{background:#2c5548}
 .picks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.picks button{font-size:14px;padding:4px;min-height:48px}
@@ -70,19 +70,19 @@ export const withFiled = (t: Today, text: string): Today => (t.floor.some((f) =>
   : { ...t, floor: [...t.floor, { text, score: 1 }].sort((a, b) => b.score - a.score).slice(0, 3) });
 
 export interface Draft { verdict: Bill['verdict']; parity?: Bill['parity']; color?: Bill['color']; shape?: Bill['shape'] }
-export interface Extra { draft: Draft; filed: string; error: string; building: boolean; streak: number; courtAccuracy: number; plays: number; replay?: boolean }
+export interface Extra { draft: Draft; filed: string; error: string; building: boolean; streak: number; courtAccuracy: number; plays: number; replay?: boolean; shared?: boolean }
 
 export function draftText(d: Draft): string | null { return d.parity || d.color || d.shape ? billText(d as Bill) : null; }
 
 export function render(t: Today, g: Game, x: Extra): string {
-  if (!t.open) return `<h1>Court adjourned</h1><p>This docket is closed. Open today's post to rule on Day ${t.day}.</p>
-<p class="kick">Laws in force</p>${lawList(t)}${t.floor.length ? `<p class="kick">Leading bills</p>${floorOf(t)}` : ''}${tally(t) ? `<p>${tally(t)}</p>` : ''}`;
+  if (!t.open) return `<p class="kick">Day ${t.postDay ?? t.day} docket</p><h1>Court adjourned</h1><p>This docket is closed. Open today's post to rule on Day ${t.day}.</p>
+<p class="kick">Laws that day</p>${lawList(t, null, false)}${t.floor.length ? `<p class="kick">Leading bills</p>${floorOf(t)}` : ''}${tally(t) ? `<p>${tally(t)}</p>` : ''}${t.todayPostId ? `<div class="bar"><button class="go" id="today">Go to today's court</button></div>` : ''}`;
   if (g.phase === 'ready') {
     const e = sample(t.laws.map((l) => l.text));
     return `<p class="kick">Day ${t.day}${t.demo ? ' · Practice court, sample laws' : ''}</p><h1>Rule Court</h1>
 <p>Rule on 12 exhibits in 60 seconds. If two laws clash, the newer one wins: it sits higher on the list.</p>${lawList(t, t.laws[0].text)}
-${e ? `<p class="kick">Sample exhibit</p>${exhibit(e, stampOf(judge([t.laws[0].text], e).verdict))}` : ''}
-<p class="note">After your ruling, write tomorrow's law, like "Ban even red circles".</p>
+${e ? `<p class="note sample"><span class="mini">${figure(e, true)}</span><span>Sample exhibit: ${name(e)}</span>${stampOf(judge([t.laws[0].text], e).verdict)}</p>` : ''}
+<p>Then write tomorrow's law, like "Ban even red circles".</p>
 <div class="bar"><button class="go" id="start">Take the bench</button></div>`;
   }
   if (g.phase === 'play') {
@@ -108,5 +108,6 @@ ${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}${x.error ? '' : '<p>Poste
 <p>${(g.elapsedMs / 1000).toFixed(1)} seconds.${x.replay ? ' Replay, not counted: only your first ruling today counts.' : ''}${x.plays ? ` ${x.plays} ${x.plays === 1 ? 'judge today averages' : 'judges today average'} ${x.courtAccuracy}%.` : ''}${tally(t)}${expiring ? ` Expires tonight: ${expiring}.` : ''}</p>
 ${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}<p class="kick">Leading bills for tomorrow</p>${floorList}
 ${x.filed ? `<p class="ok">${t.demo ? 'Practice only, not posted' : 'Filed'}: ${esc(x.filed)}</p>` : ''}
-<div class="bar"><button class="go" id="build">${x.filed ? 'Write another bill' : 'Write a bill'}</button></div>`;
+${!t.demo && x.shared ? '<p class="ok">Posted to the comments by the Rule Court app.</p>' : ''}
+<div class="bar">${!t.demo && !x.shared ? '<button id="share">Post my grid</button>' : ''}<button class="go" id="build">${x.filed ? 'Write another bill' : 'Write a bill'}</button></div>`;
 }

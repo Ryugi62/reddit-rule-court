@@ -1,22 +1,26 @@
-import { floor, lawsInForce, type Today } from '../../application/bills.ts';
+import { floor, lawsInForce, type LawInForce, type Today } from '../../application/bills.ts';
 import { canonicalBill, DOCKET_SIZE } from '../../domain/law.ts';
 import { DevvitCommentSource } from './commentSource.ts';
-import { keyCorrect, keyDay, keyPlays, keyStreak, STREAK_TTL_SECONDS } from './keys.ts';
+import { keyCorrect, keyDay, keyLaws, keyPlays, keyPost, keyShare, keyStreak, STREAK_TTL_SECONDS } from './keys.ts';
 import { RedisStateStore } from './stateStore.ts';
 import type { Deps } from './types.ts';
 
 async function load(d: Deps, postId: string) {
   const s = await new RedisStateStore(d.redis).load();
-  return { s, open: Number(await d.redis.get(keyDay(postId))) === s.day };
+  const postDay = Number(await d.redis.get(keyDay(postId)));
+  return { s, postDay, open: postDay === s.day };
 }
 
 /** GET /api/today */
 export async function today(d: Deps, postId: string): Promise<Today> {
-  const { s, open } = await load(d, postId);
+  const { s, postDay, open } = await load(d, postId);
   const cs = open ? await new DevvitCommentSource(d.reddit, d.redis).commentsOfPost(postId) : [];
+  const snap = open ? undefined : await d.redis.get(keyLaws(postDay));
+  const todayPostId = open ? undefined : await d.redis.get(keyPost(s.day));
   return {
-    day: s.day, open, laws: lawsInForce(s), floor: floor(s, cs),
+    day: s.day, open, laws: snap ? (JSON.parse(snap) as LawInForce[]) : lawsInForce(s), floor: floor(s, cs),
     adopted: s.ledger.rulesAdopted, retired: s.ledger.precedents, plays: Number(await d.redis.get(keyPlays(s.day)) ?? 0),
+    ...(postDay > 0 ? { postDay } : {}), ...(todayPostId && todayPostId !== postId ? { todayPostId } : {}),
   };
 }
 
@@ -48,4 +52,22 @@ export async function fileBill(d: Deps, postId: string, text: unknown): Promise<
   if (!t) throw new Error('not a bill');
   await d.reddit.submitComment({ id: postId as `t3_${string}`, text: t, runAs: 'USER' });
   return { text: t };
+}
+
+/** POST /api/share — 사용자가 Share를 눌렀을 때만, 판결 격자 댓글 1개(같은 사용자·같은 날 1번). 법안 문법이 아니라 채택 후보가 아니다. */
+export async function share(d: Deps, postId: string, userId: string, body: { correct?: unknown; elapsedMs?: unknown; marks?: unknown }): Promise<{ text: string }> {
+  const { s, open } = await load(d, postId);
+  if (!open) throw new Error('court adjourned');
+  const { correct, elapsedMs, marks } = body;
+  const ok = Array.isArray(marks) && marks.length === DOCKET_SIZE && marks.every((m) => typeof m === 'boolean')
+    && Number.isInteger(correct) && (correct as number) === marks.filter(Boolean).length
+    && typeof elapsedMs === 'number' && Number.isFinite(elapsedMs) && elapsedMs >= 0 && elapsedMs <= 60_000;
+  if (!ok) throw new Error('bad share');
+  const key = keyShare(s.day, userId);
+  if (await d.redis.get(key)) throw new Error('already shared today');
+  const text = `Rule Court Day ${s.day}: ${correct}/${DOCKET_SIZE} in ${((elapsedMs as number) / 1000).toFixed(1)}s\n\n${(marks as boolean[]).map((m) => (m ? '\u{1F7E9}' : '\u{1F7E5}')).join('')}`;
+  await d.reddit.submitComment({ id: postId as `t3_${string}`, text, runAs: 'USER' });
+  await d.redis.set(key, '1');
+  await d.redis.expire(key, STREAK_TTL_SECONDS);
+  return { text };
 }

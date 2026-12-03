@@ -161,3 +161,18 @@ domain ← application ← adapters ← infrastructure.
   - G README·폼 / T 「show off their score」「done well before」「text and author」 0, 선례 7개 이름, 비교표에 Hustlers·Crown N Chaos, 「not yet observed」「we have not played」 표기.
 - 숫자 성공 조건: 시험 ≥112 실패 0 · tsc 0 · build 성공 · validate-config 0 · measure_viewport fail 0.
 - 비목표: 등록·업로드·playtest·게시·제출. 집 법 난이도가 사람에게 실제로 알맞은지는 플레이 시험 전 미실측.
+
+## 단위 22 (2026-12-03) — 모의 r6 열린 결함 E2·E3·E6 (닫힌 포스트·오늘 포스트 길·결과 공유)
+- 목적: 지난 포스트를 연 사람이 그날의 법을 보고 한 번에 오늘 포스트로 가며, 판결 결과를 댓글 한 줄로 남겨 포스트에 글이 늘게 한다(반대편 도시에 N2 「Apps that lead to more posts are the ones that win」).
+- 유비쿼터스 언어: 그날 법(laws of the day, `rc:laws:<day>` 스냅숏) · 오늘 포스트(today's post, `rc:post:<state.day>`) · 판결 공유(ruling share = 사용자가 누른 뒤 그 사용자 이름으로 달리는 결과 댓글 1개).
+- Given/When/Then:
+  - G 1일차 법 「Ban red」, 2일차에 커뮤니티 법 「Ban stars」 채택 / W 1일차 포스트를 연다 / T laws = 1일차 스냅숏(「Ban red」 맨 위), postDay=1, todayPostId=2일차 글 id.
+  - G 스냅숏이 없는 옛 포스트 / W 연다 / T 지금 법으로 대신 보인다(빈 화면 없음).
+  - G 닫힌 포스트 화면 / T 「Day N docket」 제목 + 「Go to today's court」 버튼(오늘 포스트 id 있을 때만).
+  - G 판결 끝(12판정) / W Share 누름 / T 「Rule Court Day N: 10/12 in 23.4s」 + 🟩🟥 12칸 격자 댓글 1개(runAs USER), 같은 사용자·같은 날 두 번째는 거절.
+  - G correct가 격자 🟩 수와 다르거나 칸 수 ≠ 12 / T 거절(bad share), 댓글 0.
+  - G 공유 댓글 / W 하루 회차 / T 법안 문법이 아니라 채택 후보에서 빠진다.
+  - G 공유 버튼 「Post my grid」(누르면 댓글이 올라감을 이름으로 밝힘), 누른 뒤 「Posted to the comments by the Rule Court app」(Devvit Rules 「Until your app is approved … posted from your Devvit app account」 — E7은 문구 유지, 12/03 개발자 본인 이름은 playtest 예외로 보고 사용자 이름이라 쓰지 않음).
+- 숫자 성공 조건: 새 시험 ≥6 실패 먼저 → 통과 · 전체 TS 통과 · tsc 0 · build · validate-config 0.
+- 함께 고침: 12/03 단위 21이 첫 화면에 견본·예시를 넣어 512px 인라인에서 「Take the bench」가 화면 밖(measure_viewport start·live-start FAIL 6) → 견본을 한 줄(44px 그림+이름+도장)로.
+- 비목표: 공개 서브 게시·앱 publish·사람 모집(사람 몫), 법안 문법 확장(E10), 시각 연출(E4·E5).

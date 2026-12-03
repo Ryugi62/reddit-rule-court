@@ -17,6 +17,12 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return j as T;
 }
 
+/** Devvit 클라이언트는 버튼을 눌렀을 때만 불러온다(연습 법정·정적 서버에서 부팅을 깨지 않게). */
+async function goToPost(id: string): Promise<void> {
+  try { (await import('./devvitNav.ts')).toPost(id); }
+  catch { x.error = 'Open today\'s post from the subreddit.'; paint(); }
+}
+
 async function send(): Promise<void> {
   if (sent || t.demo) return;
   sent = true;
@@ -37,6 +43,13 @@ function paint(): void {
     root.querySelectorAll<HTMLElement>(sel).forEach((el) => el.addEventListener('click', () => fn(el)));
   on('#start', () => { g = start(g, Date.now()); paint(); });
   on('[data-v]', (el) => { g = rule(g, el.dataset.v as Verdict, Date.now()); paint(); if (g.phase === 'done') void send(); });
+  on('#today', () => { if (t.todayPostId) void goToPost(t.todayPostId); });
+  on('#share', async (el) => {
+    (el as HTMLButtonElement).disabled = true;
+    try { await post('/api/share', { correct: g.correct, elapsedMs: g.elapsedMs, marks: g.history.map((h) => h.ok) }); x.shared = true; x.error = ''; }
+    catch (e) { x.error = `Not shared: ${(e as Error).message}`; }
+    paint();
+  });
   on('#build', () => { x.building = true; x.error = ''; paint(); });
   on('[data-k]', (el) => {
     const d = x.draft as unknown as Record<string, string | undefined>, k = el.dataset.k!, v = el.dataset.val!;

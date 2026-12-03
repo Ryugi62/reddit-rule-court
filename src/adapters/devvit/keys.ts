@@ -2,6 +2,8 @@ export const keyDay = (postId: string): string => `rc:day:${postId}`;
 export const keyPlays = (day: number): string => `rc:plays:${day}`;
 export const keyCorrect = (day: number): string => `rc:correct:${day}`;
 export const keyStreak = (userId: string): string => `rc:streak:${userId}`;
+export const keyLaws = (day: number): string => `rc:laws:${day}`;
+export const keyShare = (day: number, userId: string): string => `rc:share:${day}:${userId}`;
 export const KEY_STATE = 'rc:state';
 export const keyPost = (day: number): string => `rc:post:${day}`;
 export const keyCount = (postId: string): string => `rc:count:${postId}`;

@@ -1,8 +1,8 @@
 import { runTurnAndPublish, type PublishOptions } from '../../application/dailyCycle.ts';
-import { headline, onlyBills } from '../../application/bills.ts';
+import { headline, lawsInForce, onlyBills } from '../../application/bills.ts';
 import { DevvitCommentSource } from './commentSource.ts';
 import { forget } from '../../domain/rules.ts';
-import { keyCount, keyDay, keyPost } from './keys.ts';
+import { keyCount, keyDay, keyLaws, keyPost } from './keys.ts';
 import { DevvitPostPublisher } from './postPublisher.ts';
 import { RedisStateStore } from './stateStore.ts';
 import type { Deps } from './types.ts';
@@ -17,6 +17,7 @@ export async function handleDailyTurn(d: Deps, o: PublishOptions = {}): Promise<
   const { state, postId } = await runTurnAndPublish(
     new DevvitCommentSource(d.reddit, d.redis), new RedisStateStore(d.redis),
     new DevvitPostPublisher(d.reddit, d.redis, d.subredditName), headline, { prepare: onlyBills, ...o });
+  await d.redis.set(keyLaws(state.day), JSON.stringify(lawsInForce(state)));
   return { day: state.day, todaysRule: headline(state), postId };
 }
 
