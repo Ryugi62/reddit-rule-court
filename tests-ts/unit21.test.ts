@@ -44,4 +44,6 @@ test('unit21 법안 제출 직후: 상위 법안 목록에 내 법안이 1점으
   assert.equal(withFiled(full as never, 'Ban even stars').floor.at(-1)!.text, 'Allow green');
   const html = render(t, done as never, { ...extra, filed: 'Ban even stars' } as never);
   assert.doesNotMatch(html, /No bills yet/);
+  assert.match(html, /1 point</);
+  assert.doesNotMatch(html, /1 points/);
 });

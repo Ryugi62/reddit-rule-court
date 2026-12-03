@@ -62,7 +62,7 @@ const sheet = (g: Game): string => `<div class="sheet">${g.exhibits.map((e, i) =
   return `<div class="cell ${h ? (h.ok ? 'hit' : 'miss') : 'none'}" aria-label="${name(e)}: ${h ? (h.ok ? 'right' : 'wrong') : 'not ruled'}">${h ? figure(e, false) + (h.ok ? '\u2713' : '\u2717') : ''}</div>`;
 }).join('')}</div>`;
 
-const floorOf = (t: Today): string => `<ol>${t.floor.map((f) => `<li><span>${esc(f.text)}</span><small>${f.score} points</small></li>`).join('')}</ol>`;
+const floorOf = (t: Today): string => `<ol>${t.floor.map((f) => `<li><span>${esc(f.text)}</span><small>${f.score} ${f.score === 1 ? 'point' : 'points'}</small></li>`).join('')}</ol>`;
 const tally = (t: Today): string => (t.adopted || t.retired ? ` ${t.adopted} ${t.adopted === 1 ? 'law' : 'laws'} passed, ${t.retired} retired.` : '');
 
 /** 방금 낸 법안을 새로고침 없이 상위 법안 목록에 반영한다(새 댓글은 1점, 상위 3개만). */
