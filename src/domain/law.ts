@@ -86,7 +86,12 @@ export function docket(day: number, laws: string[], size: number = DOCKET_SIZE):
   const deck = shuffle(all, r);
   // allow 쪽은 법이 실제로 다투는 증거물(어떤 ban에 걸렸다가 새 allow로 풀린 것)을 먼저 넣는다.
   const isBan = (e: Exhibit): boolean => judge(laws, e).verdict === 'ban';
-  const contested = (e: Exhibit): boolean => judge(laws, e).law !== null;
+  // 다툼 = 새 allow 법이 가르고, 그보다 오래된 ban 법도 맞는 증거물(「newer wins」가 보이는 판).
+  const contested = (e: Exhibit): boolean => {
+    const j = judge(laws, e);
+    if (j.verdict !== 'allow' || j.law === null) return false;
+    return laws.slice(laws.indexOf(j.law) + 1).some((t) => { const b = parseBill(t); return !!b && b.verdict === 'ban' && matches(b, e); });
+  };
   const bans = deck.filter(isBan);
   const free = deck.filter((e) => !isBan(e));
   const allows = [...free.filter(contested).slice(0, 3), ...free.filter((e) => !contested(e))];
