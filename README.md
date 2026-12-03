@@ -2,6 +2,8 @@
 
 Yesterday's top comment becomes today's law, and the game enforces it.
 
+App: https://developers.reddit.com/apps/rule-court · Play today's court: https://www.reddit.com/r/rule_court_dev/ (private test subreddit with dr-admin-approve installed, so Reddit admins can join; the newest post is today's court)
+
 <img src="docs/entry/inline512-start.png" width="240" alt="First screen: the day, five laws in force with the newest on top, a sample exhibit stamped BANNED, and the Take the bench button">
 
 Each day you rule on 12 exhibits in 60 seconds, Ban or Allow, under up to five laws the community wrote. Each exhibit is a manila evidence tag with a colored, numbered shape; your verdict lands on it as a BANNED or ALLOWED stamp. Your comment is a bill; the most upvoted bill becomes a law at the daily turn. On quiet days, house laws fill the gaps.
