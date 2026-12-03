@@ -43,8 +43,11 @@ button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
 
 const name = (e: Exhibit): string => `${e.color} ${e.shape} ${e.number}`;
-const lawList = (t: Today, hit: string | null = null, days = true): string => `<ol>${t.laws.map((l) =>
-  `<li${l.text === hit ? ' class="hit"' : ''}><span>${esc(l.text)}</span>${days ? `<small>${l.house ? 'house law' : `${l.daysLeft} day${l.daysLeft === 1 ? '' : 's'} left`}</small>` : ''}</li>`).join('')}</ol>`;
+/** days: true = 남은 날·집 법 · 'house' = 집 법 표시만(판 화면) · false = 표시 없음. */
+const lawList = (t: Today, hit: string | null = null, days: boolean | 'house' = true): string => `<ol>${t.laws.map((l) => {
+  const tag = days === true ? (l.house ? 'house law' : `${l.daysLeft} day${l.daysLeft === 1 ? '' : 's'} left`) : days === 'house' && l.house ? 'house' : '';
+  return `<li${l.text === hit ? ' class="hit"' : ''}><span>${esc(l.text)}</span>${tag ? `<small>${tag}</small>` : ''}</li>`;
+}).join('')}</ol>`;
 
 const figure = (e: Exhibit, number: boolean): string => `<svg viewBox="0 0 120 120" fill="${INK[e.color]}" stroke="#1d1a14" stroke-width="3" role="img" aria-label="${name(e)}">${PATHS[e.shape]}`
   + (number ? `<text x="60" y="${e.shape === 'triangle' ? 92 : 72}" stroke="none" fill="${e.color === 'yellow' ? '#1d1a14' : '#fff'}">${e.number}</text>` : '') + '</svg>';
@@ -72,6 +75,13 @@ const pips = (g: Game): string => `<div class="pips" aria-hidden="true">${g.exhi
   return `<i class="pip${h ? (h.ok ? ' ok' : ' no') : i === g.index ? ' now' : ''}"></i>`;
 }).join('')}</div>`;
 
+/** 첫 오답 1개의 이유: 가른 법과 정답(오답이면 정답 = 내 판정의 반대). */
+const firstMiss = (g: Game): string => {
+  const m = g.history.find((h) => !h.ok);
+  if (!m) return '';
+  const right = m.verdict === 'ban' ? 'allow' : 'ban';
+  return ` First miss: ${name(m.exhibit)}. ${m.law ? `"${esc(m.law)}" ${right === 'ban' ? 'bans' : 'allows'} it.` : 'No law covers it, so allow.'}`;
+};
 const floorOf = (t: Today): string => `<ol>${t.floor.map((f) => `<li><span>${esc(f.text)}</span><small>${f.score} ${f.score === 1 ? 'point' : 'points'}</small></li>`).join('')}</ol>`;
 const tally = (t: Today): string => (t.adopted || t.retired ? ` ${t.adopted} ${t.adopted === 1 ? 'law' : 'laws'} passed, ${t.retired} retired.` : '');
 
@@ -92,14 +102,14 @@ export function render(t: Today, g: Game, x: Extra): string {
     return `<p class="kick">Day ${t.day}${t.demo ? ' · Practice court, sample laws' : ''}</p><h1>Rule Court</h1>
 <p>Rule on 12 exhibits in 60 seconds. If two laws clash, the newer one wins: it sits higher on the list.</p>${lawList(t, t.laws[0].text)}
 ${e ? `<p class="note sample"><span class="mini">${figure(e, true)}</span><span>Sample exhibit: ${name(e)}</span>${stampOf(judge([t.laws[0].text], e).verdict)}</p>` : ''}
-<p>Then write tomorrow's law, like "Ban even red circles".</p>
+<p>${t.laws.some((l) => /\b(even|odd)\b/i.test(l.text)) ? 'Even/odd means the exhibit\'s number. ' : ''}Then write tomorrow's law, like "Ban even red circles".</p>
 <div class="bar"><button class="go" id="start">Take the bench</button></div>`;
   }
   if (g.phase === 'play') {
     const prev = g.history.at(-1);
     const n = !prev || g.last === null ? '' : g.last === 'right' ? `<span class="ok">Upheld.</span> ${prev.law ? `"${esc(prev.law)}"` : 'No law covers it.'}`
       : `<span class="bad">Overturned.</span> ${g.last.law ? `"${esc(g.last.law)}": ${g.last.right} the ${name(g.last.exhibit)}.` : `No law covers the ${name(g.last.exhibit)}: allow.`}`;
-    return `<p class="kick">Exhibit ${g.index + 1} of ${g.exhibits.length} · <span id="clock"></span></p><div class="timer"><i id="fuse"></i></div>${pips(g)}${lawList(t, prev?.law ?? null, false)}
+    return `<p class="kick">Exhibit ${g.index + 1} of ${g.exhibits.length} · <span id="clock"></span></p><div class="timer"><i id="fuse"></i></div>${pips(g)}${lawList(t, prev?.law ?? null, 'house')}
 ${exhibit(g.exhibits[g.index])}
 <p class="note" aria-live="polite">${prev ? stampOf(prev.verdict) : ''}<span>${n}</span></p><div class="bar"><button class="ban" data-v="ban">Ban</button><button class="allow" data-v="allow">Allow</button></div>`;
   }
@@ -115,7 +125,7 @@ ${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}${x.error ? '' : '<p>Poste
   const floorList = t.floor.length ? floorOf(t) : '<p>No bills yet. Yours would lead.</p>';
   const expiring = t.laws.filter((l) => !l.house && l.daysLeft === 1).map((l) => `"${esc(l.text)}"`).join(', ');
   return `<p class="kick">Day ${t.day} ruling${x.streak ? ` · ${x.streak}-day streak` : ''}</p><div class="verdict"><p class="big">${g.correct} of ${g.exhibits.length}</p><span class="rank${g.correct >= 10 ? ' top' : ''}">${rank(g.correct)}</span></div>${sheet(g)}
-<p>\u2713 right, \u2717 wrong. ${(g.elapsedMs / 1000).toFixed(1)} seconds.${x.replay ? ' Replay, not counted: only your first ruling today counts.' : ''}${x.plays ? ` ${x.plays} ${x.plays === 1 ? 'judge today averages' : 'judges today average'} ${x.courtAccuracy}%.` : ''}${tally(t)}${expiring ? ` Expires tonight: ${expiring}.` : ''}</p>
+<p>\u2713 right, \u2717 wrong. ${(g.elapsedMs / 1000).toFixed(1)} seconds.${firstMiss(g)}${x.replay ? ' Replay, not counted: only your first ruling today counts.' : ''}${x.plays ? ` ${x.plays} ${x.plays === 1 ? 'judge today averages' : 'judges today average'} ${x.courtAccuracy}%.` : ''}${tally(t)}${expiring ? ` Expires tonight: ${expiring}.` : ''}</p>
 ${x.error ? `<p class="bad">${esc(x.error)}</p>` : ''}<p class="kick">Leading bills for tomorrow, by upvotes</p>${floorList}
 ${x.filed ? `<p class="ok">${t.demo ? 'Practice only, not posted' : 'Filed'}: ${esc(x.filed)}</p>` : ''}
 ${!t.demo && x.shared ? '<p class="ok">Posted to the comments by the Rule Court app.</p>' : ''}
