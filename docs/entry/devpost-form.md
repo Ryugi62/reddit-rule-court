@@ -16,11 +16,11 @@ A 2025 study of about 80,000 Reddit reactions to Wordle (arXiv 2506.05415) found
 ### What it does
 The first screen shows the day number, the laws in force with the newest on top, one sample exhibit already stamped by the newest law, and a single button: Take the bench.
 
-Each day you rule on 12 exhibits in 60 seconds, Ban or Allow, under up to five laws the community wrote. Each exhibit is a manila evidence tag with a colored, numbered shape, and your verdict lands on it as a red BANNED or green ALLOWED stamp. If two laws clash, the newer one wins: it sits higher on the list. If no law covers an exhibit, allow it.
+Each day you rule on 12 exhibits in 60 seconds, Ban or Allow, under up to five laws the community wrote. Each exhibit is a manila evidence tag with a colored, numbered shape, and your verdict lands on it as a red BANNED or green ALLOWED stamp. If two laws clash, the newer one wins: it sits higher on the list. If no law covers an exhibit, allow it. A shrinking 60-second bar and a strip of 12 squares, green for right and pink for wrong, show how far you are.
 
 Your comment is a bill, such as `Ban even red circles`. At the daily turn the most upvoted bill becomes law for 5 days, then it expires. Everyone gets the same docket on the same day.
 
-The closing screen shows your score out of 12, your streak, which laws expire tonight and tomorrow's leading bills, with one button: Write a bill. You pick the words from four rows of buttons, and File this bill posts it as a comment on today's post, where it can be upvoted into tomorrow's law.
+The closing screen shows your score out of 12 stamped with a judge title (Clerk, Judge, Senior Judge, or Chief Justice for a perfect 12), your streak, which laws expire tonight and tomorrow's leading bills, with one button: Write a bill. You pick the words from four rows of buttons, and File this bill posts it as a comment on today's post, where it can be upvoted into tomorrow's law. Back returns to your result without filing.
 
 Share posts your 12-square result grid as a comment on today's post, once per day. Opening an older day's post shows the laws of that day and a Go to today's court button.
 

@@ -34,11 +34,11 @@ The table uses only what each game's Devpost page says (read November 25, 2026).
 
 Everyone gets the same docket on the same day. Comments that are not bills are ignored, so chat freely.
 
-<img src="docs/entry/inline512-play.png" width="240" alt="Ruling: the stamp shows the verdict on the previous exhibit"> <img src="docs/entry/inline512-result.png" width="240" alt="Closing screen: 7 of 12 and tomorrow's leading bills">
+<img src="docs/entry/inline512-play.png" width="240" alt="Ruling: the stamp shows the verdict on the previous exhibit"> <img src="docs/entry/inline512-result.png" width="240" alt="Closing screen: 7 of 12 stamped Judge, and tomorrow's leading bills">
 
 <img src="docs/entry/inline512-bill.png" width="240" alt="Writing a bill: four rows of word buttons and File this bill">
 
-A ruling, the closing screen, and writing a bill (the first screen is at the top). Captured from the practice court in a desktop browser at 390 × 512 px, not yet inside Devvit. On the ruling screen the stamp is the verdict on the previous exhibit.
+A ruling, the closing screen, and writing a bill (the first screen is at the top). Captured from the practice court in a desktop browser at 390 × 512 px; the same build runs in the test subreddit r/rule_court_dev (v0.0.10, Dec 3). Captures at 343 and 320 px wide are in docs/entry/inline343x512-*.png and inline320x512-*.png. On the ruling screen the stamp is the verdict on the previous exhibit.
 
 ## Bill grammar
 `Ban|Allow` + optional `even|odd` + optional color (`red blue green yellow`) + optional shape (`circles squares triangles stars`). Name at least one target.
